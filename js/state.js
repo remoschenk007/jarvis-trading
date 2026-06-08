@@ -201,11 +201,12 @@ const JARVIS = (() => {
   function buildNav(currentPage) {
     const nav = g('nav');
     if (!nav) return;
-    nav.innerHTML = PAGES.map(p =>
-      `<button class="nb ${p.id === currentPage ? 'on' : ''}" onclick="window.location.href='${p.id}.html'">
+    nav.innerHTML = PAGES.map(p => {
+      const href = p.id === 'dashboard' ? 'index.html' : p.id + '.html';
+      return `<button class="nb ${p.id === currentPage ? 'on' : ''}" onclick="window.location.href='${href}'">
         <span class="nn">${p.num}</span>${p.label}
-      </button>`
-    ).join('');
+      </button>`;
+    }).join('');
   }
 
   function buildStrip(mode) {
