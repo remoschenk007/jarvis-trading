@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KI-GEHIRN — J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim)">KI-GEHIRN</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">—</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr"><div class="clk" id="clk">--:--:--</div></div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+    <div class="g2">
+      <div class="p">
+        <div class="ph"><div class="pt">JARVIS KI-ANALYSE</div><div class="pb o">CLAUDE API</div></div>
+        <div class="af" id="aif">
+          <div class="am sys"><div class="amh"><div class="at sys">SYSTEM</div><div class="atm">BOOT</div></div><div class="atx">J.A.R.V.I.S. KI-Gehirn bereit. Analysiere Marktdaten autonom. Claude API aktiv. Alle Entscheidungen werden protokolliert.</div></div>
+        </div>
+        <div class="cr">
+          <select class="sel" id="ki-s"><option>AAPL</option><option>TSLA</option><option>NVDA</option><option>MSFT</option><option>AMZN</option><option>META</option><option>SPY</option><option>QQQ</option></select>
+          <button class="btn o" onclick="doAnalysis()">◈ ANALYSE</button>
+          <button class="btn c" onclick="doScan()">⊕ MARKT SCAN</button>
+          <button class="btn g" onclick="doKITrade()">▲ KI TRADE</button>
+        </div>
+      </div>
+      <div class="p">
+        <div class="ph"><div class="pt">MARKT SENTIMENT</div><div class="pb g">LIVE</div></div>
+        <div id="sent-p" style="padding:12px"></div>
+      </div>
+    </div>
+    <div class="p">
+      <div class="ph"><div class="pt">KI AUTONOMIE-LOG</div><div class="pb o">ALLE ENTSCHEIDUNGEN</div></div>
+      <div id="ki-log" style="max-height:200px;overflow-y:auto;padding:10px">
+        <div style="color:var(--dim);font-size:8px;text-align:center;padding:16px">STARTE KI-ANALYSE</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ki.js"></script>
+<script>
+let S, priceData;
+window.addEventListener('load', () => {
+  S = JARVIS.load(); priceData = JARVIS.loadPrices();
+  if (!priceData.prices) priceData = ENGINE.initPrices();
+  S.prices = priceData.prices;
+  JARVIS.buildNav('ki'); JARVIS.buildStrip(S.cfg.mode); JARVIS.updateHeader(S); JARVIS.updateClock();
+  JARVIS.startTicker(priceData.prices, priceData.hist); setInterval(JARVIS.updateClock,1000);
+  renderSentiment();
+});
+
+function addAI(type, text, sym) {
+  const f = document.getElementById('aif'); if (!f) return;
+  const labels = {buy:'▲ KAUFSIGNAL',sell:'▼ VERKAUF',think:'◈ ANALYSE',sys:'SYSTEM'};
+  const e = document.createElement('div'); e.className='am '+(type==='buy'?'buy':type==='sell'?'sell':type==='think'?'think':'sys');
+  e.innerHTML=`<div class="amh"><div class="at ${type==='buy'?'buy':type==='sell'?'sell':type==='think'?'think':'sys'}">${labels[type]||'SYS'}${sym?' — '+sym:''}</div><div class="atm">${new Date().toLocaleTimeString()}</div></div><div class="atx">${text.replace(/\n/g,'<br>')}</div>`;
+  f.appendChild(e); f.scrollTop=9999; while(f.children.length>40)f.removeChild(f.firstChild);
+  // Also add to log
+  const l = document.getElementById('ki-log');
+  if (l) {
+    const le = document.createElement('div'); le.style.cssText='padding:5px 0;border-bottom:1px solid var(--b2);font-size:8px;display:flex;gap:8px';
+    const col=type==='buy'?'var(--green)':type==='sell'?'var(--red)':type==='think'?'var(--gold)':'var(--cyan)';
+    le.innerHTML=`<span style="color:${col};width:60px;flex-shrink:0">${type.toUpperCase()}</span><span style="color:var(--cyan);width:50px;flex-shrink:0">${sym||'—'}</span><span style="color:var(--white)">${text.substring(0,150)}${text.length>150?'...':''}</span><span style="color:var(--dim);margin-left:auto;flex-shrink:0">${new Date().toLocaleTimeString()}</span>`;
+    l.insertBefore(le,l.firstChild); while(l.children.length>30)l.removeChild(l.lastChild);
+  }
+}
+
+function addThinking() {
+  const f=document.getElementById('aif');
+  const e=document.createElement('div');e.className='thinking';
+  e.innerHTML='<span style="color:var(--gold)">◈ JARVIS DENKT...</span><div class="dots"><span></span><span></span><span></span></div>';
+  f.appendChild(e);f.scrollTop=9999;return e;
+}
+
+async function doAnalysis() {
+  const sym=document.getElementById('ki-s').value;
+  const ind=ENGINE.getIndicators(sym,priceData.prices,priceData.hist);
+  const th=addThinking();
+  try {
+    const text=await KI.analyzeSymbol(sym,ind,S); th.remove();
+    const isB=text.includes('KAUFEN'),isS=text.includes('VERKAUFEN');
+    addAI(isB?'buy':isS?'sell':'think',text,sym);
+  } catch(e) {
+    th.remove();
+    const sig=ENGINE.getSignal(sym,'momentum',priceData.prices,priceData.hist,S.cfg);
+    addAI(sig==='BUY'?'buy':sig==='SELL'?'sell':'think','SIGNAL: '+(sig==='BUY'?'KAUFEN':sig==='SELL'?'VERKAUFEN':'HALTEN')+'\nRSI: '+ind.rsi.toFixed(0)+' MACD: '+ind.macd.line.toFixed(3),sym);
+  }
+}
+
+async function doScan() {
+  addAI('think','MARKT-SCAN — '+JARVIS.SYMS.length+' SYMBOLE...','ALL');
+  const scanned=ENGINE.scanAll('momentum',priceData.prices,priceData.hist,S.cfg);
+  const th=addThinking();
+  try {
+    const text=await KI.marketScan(scanned,S); th.remove(); addAI('think',text,'SCAN');
+  } catch(e) {
+    th.remove();
+    const top=scanned.filter(x=>x.sig==='BUY').slice(0,3).map(x=>x.sym).join(', ');
+    addAI('think','TOP KAUFSIGNALE: '+(top||'Keine'),'SCAN');
+  }
+}
+
+async function doKITrade() {
+  addAI('think','KI AUTONOMER TRADE — ANALYSIERE BESTES SETUP...','AUTO');
+  const scanned=ENGINE.scanAll('momentum',priceData.prices,priceData.hist,S.cfg);
+  const th=addThinking();
+  try {
+    const decision=await KI.autonomousDecision(scanned,S); th.remove();
+    if(decision.action==='BUY'&&decision.symbol) {
+      const price=priceData.prices[decision.symbol]||0;
+      const qty=Math.max(.001,S.cash*(S.cfg.rp/100)/price);
+      const res=ENGINE.executeTrade(S,decision.symbol,qty,'buy','KI-AUTO');
+      if(res.ok){ENGINE.updatePortfolioValue(S);JARVIS.save(S);addAI('buy',decision.reason+'\n'+res.msg,decision.symbol);}
+    } else {
+      addAI('think',decision.reason||'HOLD — Kein starkes Signal',decision.symbol||'—');
+    }
+  } catch(e) {
+    th.remove(); addAI('think','API nicht verfügbar — Lokale Analyse als Fallback','AUTO');
+  }
+  JARVIS.updateHeader(S);
+}
+
+function renderSentiment() {
+  const sectors=[{n:'S&P 500',v:58+Math.floor(Math.random()*15)},{n:'TECH',v:65+Math.floor(Math.random()*20)},{n:'ENERGIE',v:38+Math.floor(Math.random()*15)},{n:'KONSUMGÜTER',v:50+Math.floor(Math.random()*12)},{n:'FINANZEN',v:55+Math.floor(Math.random()*12)},{n:'HEALTH',v:60+Math.floor(Math.random()*10)}];
+  const fear=35+Math.floor(Math.random()*30);
+  const c=document.getElementById('sent-p'); if(!c)return;
+  c.innerHTML=sectors.map(x=>{const col=x.v>60?'var(--green)':x.v<40?'var(--red)':'var(--gold)';const lbl=x.v>60?'BULLISH':x.v<40?'BEARISH':'NEUTRAL';return`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--b2)"><div style="font-size:8px;width:90px">${x.n}</div><div style="flex:1;height:3px;background:var(--b2)"><div style="width:${x.v}%;height:100%;background:${col}"></div></div><div style="font-size:7px;color:${col};width:60px;text-align:right">${lbl} ${x.v}</div></div>`;}).join('')+`<div style="margin-top:10px;padding:10px;background:rgba(0,0,0,.3);border:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:7px;color:var(--dim);letter-spacing:2px">FEAR & GREED INDEX</div><div style="font-family:'Orbitron',monospace;font-size:22px;color:${fear>60?'var(--green)':fear<30?'var(--red)':'var(--gold)'}">${fear}</div><div style="font-size:7px;color:var(--dim)">${fear>60?'GIER':fear<30?'EXTREME ANGST':fear<45?'ANGST':'NEUTRAL'}</div></div><div class="pbw" style="width:100px"><div class="pb2" style="width:${fear}%;background:${fear>60?'var(--green)':fear<30?'var(--red)':'var(--gold)'}"></div></div></div>`;
+}
+</script>
+</body>
+</html>

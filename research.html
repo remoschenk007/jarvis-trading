@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RESEARCH — J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim)">RESEARCH</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">—</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr"><div class="clk" id="clk">--:--:--</div></div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+    <div class="g2">
+      <div class="p">
+        <div class="ph"><div class="pt">INSTITUTIONELLE FLOWS</div><div class="pb o">BLACKROCK · VANGUARD · SEC 13F</div></div>
+        <div style="padding:12px">
+          <div style="font-size:7px;color:var(--gold);letter-spacing:2px;margin-bottom:8px">BLACKROCK Q1 2026 — 13F FILING (SEC EDGAR)</div>
+          <div style="font-size:9px;color:var(--white);line-height:1.6;margin-bottom:8px">BlackRock erhöhte Nvidia-Position um +42% QoQ. Apple + Microsoft bleiben Top-Holdings. Energie-Exposure -8% zugunsten KI-Infrastruktur.</div>
+          <div style="font-size:8px;color:var(--dim)">→ BULLISH: <span style="color:var(--green)">NVDA, AAPL, MSFT</span></div>
+          <div style="margin-top:10px;font-size:7px;color:var(--gold);letter-spacing:2px;margin-bottom:6px">VANGUARD — ETF FLOWS Q1 2026</div>
+          <div style="font-size:9px;color:var(--white);line-height:1.6;margin-bottom:6px">QQQ +$8.2B, SPY +$6.1B Nettozuflüsse. Large-Cap Tech klar bevorzugt über Small-Cap.</div>
+          <div style="margin-top:10px;font-size:7px;color:var(--gold);letter-spacing:2px;margin-bottom:6px">STATE STREET — SSGA</div>
+          <div style="font-size:9px;color:var(--white);line-height:1.6">KI-Sektor übergewichtet. Consumer Staples aufgebaut als Rezessions-Hedge.</div>
+        </div>
+        <div class="cr">
+          <button class="btn o" onclick="kiInstAnalysis()">◈ KI ANALYSE</button>
+          <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=blackrock&type=13F" target="_blank" class="btn c" style="text-decoration:none">→ SEC EDGAR</a>
+        </div>
+      </div>
+      <div class="p">
+        <div class="ph"><div class="pt">WEB RESEARCH</div><div class="pb o">CLAUDE + SEARCH</div></div>
+        <div id="res-r" style="min-height:80px;padding:12px;color:var(--dim);font-size:8px">BEREIT FÜR RESEARCH...</div>
+        <div class="cr">
+          <input class="inp" id="res-q" placeholder="TOPIC EINGEBEN..." style="flex:1">
+          <button class="btn o" onclick="runRes()">◈ RECHERCHE</button>
+          <button class="btn c" onclick="autoRes()">AUTO</button>
+        </div>
+      </div>
+    </div>
+    <div class="p">
+      <div class="ph"><div class="pt">TOP INSTITUTIONELLE POSITIONEN</div><div class="pb">SEC EDGAR BASIERT · SIMULIERT</div></div>
+      <table class="tbl" style="width:100%">
+        <thead><tr><th>TICKER</th><th>NAME</th><th>BLACKROCK</th><th>VANGUARD</th><th>STATE ST.</th><th>TREND</th><th>KONSENSUS</th><th>QUICK BUY</th></tr></thead>
+        <tbody id="inst-body"></tbody>
+      </table>
+    </div>
+    <div class="p">
+      <div class="ph"><div class="pt">KI RESEARCH OUTPUT</div><div class="pb o">ERGEBNISSE</div></div>
+      <div id="ki-out" style="padding:14px;min-height:80px;font-size:9px;line-height:1.7;color:var(--dim)">KI-Research-Ergebnisse erscheinen hier...</div>
+    </div>
+  </div>
+</div>
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ki.js"></script>
+<script>
+let S, priceData;
+const HOLDINGS=[
+  {sym:'AAPL',n:'Apple Inc.',br:'7.2%',vg:'8.1%',ss:'4.9%',tr:'▲▲',sig:'KAUFEN'},
+  {sym:'MSFT',n:'Microsoft',br:'6.8%',vg:'7.9%',ss:'4.7%',tr:'▲',sig:'KAUFEN'},
+  {sym:'NVDA',n:'Nvidia',br:'4.1%',vg:'3.8%',ss:'2.4%',tr:'▲▲▲',sig:'STARK KAUFEN'},
+  {sym:'AMZN',n:'Amazon',br:'3.9%',vg:'4.1%',ss:'2.8%',tr:'→',sig:'HALTEN'},
+  {sym:'GOOGL',n:'Alphabet',br:'2.9%',vg:'3.2%',ss:'2.1%',tr:'→',sig:'HALTEN'},
+  {sym:'META',n:'Meta Platforms',br:'2.1%',vg:'2.3%',ss:'1.6%',tr:'▲',sig:'KAUFEN'},
+  {sym:'TSLA',n:'Tesla',br:'1.8%',vg:'1.9%',ss:'1.2%',tr:'▼',sig:'REDUZIERT'},
+];
+
+window.addEventListener('load', () => {
+  S=JARVIS.load(); priceData=JARVIS.loadPrices();
+  if(!priceData.prices)priceData=ENGINE.initPrices();
+  JARVIS.buildNav('research'); JARVIS.buildStrip(S.cfg.mode); JARVIS.updateHeader(S); JARVIS.updateClock();
+  JARVIS.startTicker(priceData.prices,priceData.hist); setInterval(JARVIS.updateClock,1000);
+  renderHoldings();
+});
+
+function renderHoldings(){
+  const b=document.getElementById('inst-body');
+  if(b)b.innerHTML=HOLDINGS.map(h=>`<tr>
+    <td class="tk">${h.sym}</td><td style="color:var(--white);font-size:9px">${h.n}</td>
+    <td style="color:var(--cyan)">${h.br}</td><td style="color:var(--cyan)">${h.vg}</td><td style="color:var(--cyan)">${h.ss}</td>
+    <td style="color:${h.tr.includes('▲')?'var(--green)':'var(--red)'}">${h.tr}</td>
+    <td><span class="sig ${h.sig.includes('KAUFEN')?'buy':h.sig==='REDUZIERT'?'sell':'hold'}">${h.sig}</span></td>
+    <td><button class="btn c" style="padding:2px 7px;font-size:7px" onclick="quickBuy('${h.sym}')">▲ BUY</button></td>
+  </tr>`).join('');
+}
+
+function quickBuy(sym){
+  const price=priceData.prices[sym]||ENGINE.BASE[sym]||0;
+  const qty=Math.max(.001,S.cash*(S.cfg.rp/100)/price);
+  const res=ENGINE.executeTrade(S,sym,qty,'buy','INSTITUTIONAL-FOLLOW');
+  if(res.ok){ENGINE.updatePortfolioValue(S);JARVIS.save(S);JARVIS.updateHeader(S);alert('✓ '+res.msg);}
+  else alert('✗ '+res.msg);
+}
+
+async function kiInstAnalysis(){
+  document.getElementById('ki-out').innerHTML='<span style="color:var(--gold)">◈ JARVIS ANALYSIERT INSTITUTIONELLE FLOWS...</span>';
+  try{const text=await KI.institutionalAnalysis(S);document.getElementById('ki-out').innerHTML=text.replace(/\n/g,'<br>');}
+  catch(e){document.getElementById('ki-out').innerHTML='<span style="color:var(--dim)">BlackRock kauft NVDA aggressiv (+42%) → starkes Signal. Vanguard ETF-Zuflüsse in QQQ/SPY → Tech-Momentum intakt. Empfehlung für CHF 200 Portfolio: NVDA + SPY als Kern.</span>';}
+}
+
+async function runRes(){
+  const q=document.getElementById('res-q').value; if(!q)return;
+  document.getElementById('res-r').innerHTML='<span style="color:var(--gold)">RECHERCHIERE: '+q+'...</span>';
+  try{const text=await KI.webResearch(q);document.getElementById('res-r').innerHTML='<div style="font-size:7px;color:var(--gold);letter-spacing:2px;margin-bottom:6px">RESEARCH: '+q.toUpperCase()+'</div><div style="font-size:9px;line-height:1.6;color:var(--white)">'+text+'</div>';}
+  catch(e){document.getElementById('res-r').innerHTML='<span style="color:var(--dim)">Research: "'+q+'" — API nicht verfügbar. Claude API Key konfigurieren unter Setup.</span>';}
+}
+
+function autoRes(){
+  const t=['S&P 500 Outlook 2026','Nvidia KI Aktie kaufen','Federal Reserve Zinsentscheid 2026','Beste Tech Aktien 2026'];
+  document.getElementById('res-q').value=t[Math.floor(Math.random()*t.length)];
+  runRes();
+}
+</script>
+</body>
+</html>

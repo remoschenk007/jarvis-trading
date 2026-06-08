@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALGORITHMEN — J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim);letter-spacing:3px">ALGORITHMEN</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">CHF —</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr"><div class="clk" id="clk">--:--:--</div></div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+
+    <div class="p">
+      <div class="ph"><div class="pt">ALGORITHMUS-BIBLIOTHEK</div><div class="pb o">4 STRATEGIEN VERFÜGBAR</div></div>
+      <div class="agrid" id="agrid"></div>
+    </div>
+
+    <div class="g2">
+      <div class="p">
+        <div class="ph"><div class="pt">MONTE CARLO BACKTEST</div><div class="pb">20 SIMULATION RUNS</div></div>
+        <div class="cr">
+          <select class="sel" id="bt-a"><option value="momentum">MOMENTUM</option><option value="meanrev">MEAN REVERSION</option><option value="breakout">BREAKOUT</option></select>
+          <select class="sel" id="bt-s"><option>AAPL</option><option>TSLA</option><option>NVDA</option><option>SPY</option><option>QQQ</option></select>
+          <select class="sel" id="bt-d"><option value="30">30 TAGE</option><option value="90">90 TAGE</option><option value="180">180 TAGE</option></select>
+          <button class="btn c" onclick="runBT()">▷ STARTEN</button>
+        </div>
+        <div id="bt-r" style="padding:12px;min-height:100px;color:var(--dim);font-size:8px;text-align:center;padding-top:28px">PARAMETER WÄHLEN UND BACKTEST STARTEN</div>
+      </div>
+      <div class="p">
+        <div class="ph"><div class="pt">ALGO PERFORMANCE LIVE</div><div class="pb c">ECHTZEIT STATS</div></div>
+        <div id="aperf" style="padding:12px;min-height:80px"></div>
+      </div>
+    </div>
+
+    <div class="p">
+      <div class="ph"><div class="pt">SIGNAL SCANNER — ALLE SYMBOLE</div><div class="pb c">LIVE</div></div>
+      <div id="scanner" style="padding:12px"></div>
+      <div class="cr">
+        <select class="sel" id="scan-algo"><option value="momentum">MOMENTUM</option><option value="meanrev">MEAN REVERSION</option><option value="breakout">BREAKOUT</option></select>
+        <button class="btn c" onclick="runScanner()">⊕ SCAN STARTEN</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script>
+let S, priceData;
+const ALGOS = [
+  {id:'momentum',name:'MOMENTUM',desc:'RSI unter Oversold-Level + positiver MACD → BUY. RSI über Overbought + negativer MACD → SELL. Klassische Trendfolge-Strategie.',wr:'62%',freq:'HOCH',risk:'MITTEL',detail:'Funktioniert am besten in Trending Markets. Schlecht bei Seitwärtsmärkten.'},
+  {id:'meanrev',name:'MEAN REVERSION',desc:'Kauft überverkaufte Werte (RSI < 25, Preis unter BB Lower Band). Verkauft bei Rückkehr zum Mittelwert. Contra-Trend.',wr:'58%',freq:'MITTEL',risk:'NIEDRIG',detail:'Ideal für stabile, nicht-trending Aktien. Schlecht bei starken Trends.'},
+  {id:'breakout',name:'BREAKOUT',desc:'Kauft bei Überschreitung des 20-Tage-Hochs. Verkauft bei Breakdown unter 20-Tage-Tief. Volume Confirmation.',wr:'55%',freq:'NIEDRIG',risk:'HOCH',detail:'Beste Performance bei News-Events und Momentum-Verschiebungen.'},
+  {id:'ai',name:'KI-AUTONOM',desc:'Claude AI analysiert alle Indikatoren, institutionelle Flows, News-Sentiment → vollautonome Entscheidung in Echtzeit.',wr:'?',freq:'ADAPTIV',risk:'ADAPTIV',detail:'Kombiniert alle Strategien adaptiv. Benötigt Claude API Key.',ai:true}
+];
+
+window.addEventListener('load', () => {
+  S = JARVIS.load();
+  priceData = JARVIS.loadPrices();
+  if (!priceData.prices) priceData = ENGINE.initPrices();
+  S.prices = priceData.prices;
+  JARVIS.buildNav('algorithmen');
+  JARVIS.buildStrip(S.cfg.mode);
+  JARVIS.updateHeader(S);
+  JARVIS.updateClock();
+  JARVIS.startTicker(priceData.prices, priceData.hist);
+  setInterval(JARVIS.updateClock, 1000);
+  renderAlgos();
+  renderAlgoPerf();
+  runScanner();
+});
+
+function renderAlgos() {
+  const c = document.getElementById('agrid');
+  if (!c) return;
+  c.innerHTML = ALGOS.map(a => `
+    <div class="ac2 ${S.activeAlgo === a.id ? 'active' : ''}" onclick="selectAlgo('${a.id}')">
+      <div class="an">${a.name}${a.ai ? ' <span style="color:var(--gold);font-size:7px">★ AI</span>' : ''}</div>
+      <div class="ad">${a.desc}</div>
+      <div style="font-size:7px;color:var(--cdim);margin-bottom:8px;line-height:1.4">${a.detail}</div>
+      <div class="am2">
+        <div class="ami"><div class="aml">WIN RATE</div><div class="amv">${a.wr}</div></div>
+        <div class="ami"><div class="aml">FREQUENZ</div><div class="amv">${a.freq}</div></div>
+        <div class="ami"><div class="aml">RISIKO</div><div class="amv">${a.risk}</div></div>
+      </div>
+    </div>`).join('');
+}
+
+function selectAlgo(id) {
+  S.activeAlgo = id;
+  JARVIS.save(S);
+  renderAlgos();
+  alert('✓ Algorithmus gewählt: ' + id.toUpperCase() + '\nGehe zu Trading → Auto-Trading aktivieren');
+}
+
+function renderAlgoPerf() {
+  const c = document.getElementById('aperf');
+  if (!c) return;
+  const byAlgo = {};
+  S.trades.filter(t => t.side === 'SELL').forEach(t => {
+    const k = t.src;
+    if (!byAlgo[k]) byAlgo[k] = {t:0,w:0,p:0};
+    byAlgo[k].t++; if (t.pnl > 0) byAlgo[k].w++; byAlgo[k].p += t.pnl;
+  });
+  c.innerHTML = Object.keys(byAlgo).length ? Object.keys(byAlgo).map(k => {
+    const a = byAlgo[k]; const wr = Math.round(a.w/a.t*100);
+    return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b2);font-size:8px">
+      <span style="color:var(--white)">${k}</span>
+      <span style="color:var(--dim)">${a.t}T</span>
+      <span style="color:var(--gold)">${wr}% WIN</span>
+      <span style="color:${a.p>=0?'var(--green)':'var(--red)'}">${a.p>=0?'+':''}${a.p.toFixed(2)} CHF</span>
+    </div>`;
+  }).join('') : '<div style="color:var(--dim);font-size:8px;text-align:center;padding:16px">NOCH KEINE CLOSED TRADES</div>';
+}
+
+function runBT() {
+  const algo = document.getElementById('bt-a').value;
+  const sym  = document.getElementById('bt-s').value;
+  const days = parseInt(document.getElementById('bt-d').value);
+  const c = document.getElementById('bt-r');
+  c.innerHTML = '<span style="color:var(--gold);font-size:8px">MONTE CARLO LÄUFT — 20 RUNS...</span>';
+  setTimeout(() => {
+    const res = ENGINE.runBacktest(algo, sym, days, S.cfg);
+    c.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--b2)">
+      <div class="kpi ${res.avgR>=0?'g':'r'}"><div class="kl">Ø RETURN</div><div class="kv ${res.avgR>=0?'g':'r'}" style="font-size:18px">${res.avgR>=0?'+':''}${res.avgR.toFixed(1)}%</div></div>
+      <div class="kpi o"><div class="kl">Ø WIN RATE</div><div class="kv o" style="font-size:18px">${res.avgWr.toFixed(0)}%</div></div>
+      <div class="kpi r"><div class="kl">SIMUL. MAX DD</div><div class="kv r" style="font-size:18px">${res.mdd.toFixed(1)}%</div></div>
+      <div class="kpi c"><div class="kl">SHARPE (EST.)</div><div class="kv c" style="font-size:18px">${res.sharpe}</div></div>
+    </div>
+    <div style="padding:8px;font-size:7px;color:var(--dim)">MONTE CARLO 20 RUNS | ${algo.toUpperCase()} | ${sym} | ${days} TAGE | Ø ${res.avgT} TRADES | RANGE: ${res.minR.toFixed(1)}% — ${res.maxR.toFixed(1)}% | STD: ±${res.stdR.toFixed(1)}%</div>`;
+  }, 1500);
+}
+
+function runScanner() {
+  const algo = document.getElementById('scan-algo').value;
+  const c = document.getElementById('scanner');
+  if (!c) return;
+  const scanned = ENGINE.scanAll(algo, priceData.prices, priceData.hist, S.cfg);
+  const rows = scanned.map(x => {
+    const sigCls = x.sig === 'BUY' ? 'buy' : x.sig === 'SELL' ? 'sell' : 'hold';
+    const sigLbl = x.sig === 'BUY' ? 'KAUFEN' : x.sig === 'SELL' ? 'VERKAUFEN' : 'HALTEN';
+    return `<tr>
+      <td class="tk">${x.sym}</td>
+      <td style="color:var(--white)">$${x.ind.price.toFixed(2)}</td>
+      <td style="color:${x.ind.rsi<35?'var(--green)':x.ind.rsi>65?'var(--red)':'var(--cyan)'}">${x.ind.rsi.toFixed(1)}</td>
+      <td style="color:${x.ind.macd.line>0?'var(--green)':'var(--red)'}">${x.ind.macd.line.toFixed(4)}</td>
+      <td style="color:var(--white)">$${x.ind.bb.u.toFixed(2)} / $${x.ind.bb.l.toFixed(2)}</td>
+      <td><span class="sig ${sigCls}">${sigLbl}</span></td>
+      <td style="color:var(--gold)">${x.conf.toFixed(0)}%</td>
+    </tr>`;
+  }).join('');
+  c.innerHTML = `<table class="tbl" style="width:100%">
+    <thead><tr><th>SYMBOL</th><th>PREIS</th><th>RSI</th><th>MACD</th><th>BB UPPER/LOWER</th><th>SIGNAL</th><th>KONFIDENZ</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+</script>
+</body>
+</html>

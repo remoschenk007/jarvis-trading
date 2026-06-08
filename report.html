@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REPORT — J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim)">KI REPORT</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">—</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr"><div class="clk" id="clk">--:--:--</div></div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+    <div class="p">
+      <div class="ph"><div class="pt">KI-GENERIERTER PERFORMANCE REPORT</div><div class="pb o">CLAUDE API</div></div>
+      <div class="cr">
+        <button class="btn o" onclick="genFull()">◈ VOLLSTÄNDIGER REPORT</button>
+        <button class="btn c" onclick="genDaily()">◈ TAGES-BRIEFING</button>
+        <button class="btn g" onclick="genLive()">◈ LIVE-READINESS CHECK</button>
+        <button class="btn" onclick="exportTxt()">↓ TXT EXPORT</button>
+      </div>
+      <div id="report-out" style="padding:16px;min-height:200px;font-size:10px;line-height:1.8;color:var(--white)">
+        <div style="color:var(--dim);font-size:9px;text-align:center;padding:40px">KLICKE EINEN BUTTON — KI ANALYSIERT ALLE DATEN UND ERSTELLT PROFESSIONELLEN REPORT</div>
+      </div>
+    </div>
+    <div class="p">
+      <div class="ph"><div class="pt">PERFORMANCE SNAPSHOT</div><div class="pb c">LIVE</div></div>
+      <div style="padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="snap"></div>
+    </div>
+  </div>
+</div>
+<script src="js/state.js"></script>
+<script src="js/ki.js"></script>
+<script>
+let S, reportText='';
+window.addEventListener('load', () => {
+  S=JARVIS.load();
+  JARVIS.buildNav('report'); JARVIS.buildStrip(S.cfg.mode); JARVIS.updateHeader(S); JARVIS.updateClock();
+  setInterval(JARVIS.updateClock,1000);
+  renderSnap();
+});
+
+function setLoading(){document.getElementById('report-out').innerHTML='<div style="color:var(--gold);font-size:9px;padding:20px">◈ JARVIS GENERIERT REPORT — KI ANALYSIERT ALLE DATEN...</div>';}
+
+function renderReport(text){
+  reportText=text;
+  document.getElementById('report-out').innerHTML=text.replace(/\n/g,'<br>').replace(/##? (.+)/g,'<div style="color:var(--gold);font-family:\'Orbitron\',monospace;font-size:9px;margin:12px 0 6px;letter-spacing:2px">$1</div>').replace(/\*\*(.+?)\*\*/g,'<span style="color:var(--cyan)">$1</span>');
+}
+
+async function genFull(){setLoading();const s=JARVIS.calcStats(S);try{renderReport(await KI.generateReport(S,s));}catch(e){renderReport(localReport(s));}}
+async function genDaily(){setLoading();const s=JARVIS.calcStats(S);try{renderReport(await KI.dailyBrief(S,s));}catch(e){renderReport('TAGES-BRIEFING\n\nPortfolio: CHF '+S.portfolio.toFixed(2)+'\nHeute Trades: '+S.tradesToday+'\nWin Rate: '+Math.round(s.wr*100)+'%\nOffene Positionen: '+Object.keys(S.positions).length);};}
+async function genLive(){setLoading();const s=JARVIS.calcStats(S);try{renderReport(await KI.liveReadiness(S,s));}catch(e){const ready=s.sharpe>1&&s.mdd<10&&s.wr>0.55&&s.totalTrades>20;renderReport('LIVE-READINESS CHECK\n\n'+(ready?'✓ BEREIT für Live-Trading\n\nAlle Kernmetriken sind positiv.':'✗ NOCH NICHT BEREIT\n\nMehr Paper-Trading nötig. Win Rate unter 55% oder zu wenige Trades.'));};}
+
+function localReport(s){return 'JARVIS PERFORMANCE REPORT — '+new Date().toLocaleDateString()+'\n\nEXECUTIVE SUMMARY\nPortfolio: CHF 200 → CHF '+S.portfolio.toFixed(2)+' ('+((S.portfolio-200)/200*100).toFixed(2)+'%). Win Rate: '+Math.round(s.wr*100)+'%. '+s.totalTrades+' Trades.\n\nPERFORMANCE\nSharpe: '+s.sharpe+' | Sortino: '+s.sortino+' | Max DD: -'+s.mdd+'%\nProfit Factor: '+s.pf+' | Expectancy: CHF '+s.exp+'/Trade\n\nEMPFEHLUNG\n'+(s.sharpe>1&&s.mdd<10?'Paper Trading Phase läuft gut. Weiter 60 Tage empfohlen.':'Algo-Parameter optimieren. Win Rate unter 55%.');}
+
+function renderSnap(){
+  const s=JARVIS.calcStats(S);const pnl=S.portfolio-200;
+  const snaps=[
+    {l:'PORTFOLIO',v:'CHF '+S.portfolio.toFixed(2),sub:'START: CHF 200',col:'var(--cyan)'},
+    {l:'RETURN',v:((pnl/200*100)>=0?'+':'')+(pnl/200*100).toFixed(2)+'%',sub:(pnl>=0?'+':'')+pnl.toFixed(2)+' CHF',col:pnl>=0?'var(--green)':'var(--red)'},
+    {l:'WIN RATE',v:(Math.round(s.wr*100)||0)+'%',sub:s.wins+' W / '+s.losses+' L',col:'var(--gold)'},
+    {l:'SHARPE',v:s.sharpe||'—',sub:s.sharpe>1.5?'EXCELLENT':s.sharpe>0.5?'GUT':'VERBESSERUNG',col:s.sharpe>1?'var(--green)':'var(--red)'},
+    {l:'MAX DRAWDOWN',v:'-'+s.mdd+'%',sub:'PEAK-TO-TROUGH',col:'var(--red)'},
+    {l:'PROFIT FACTOR',v:s.pf||'—',sub:s.pf>1.5?'EXCELLENT':s.pf>1?'PROFITABEL':'NEGATIV',col:s.pf>1?'var(--green)':'var(--red)'},
+  ];
+  const c=document.getElementById('snap');
+  if(c)c.innerHTML=snaps.map(x=>`<div style="background:rgba(0,0,0,.3);border:1px solid var(--b2);padding:12px;text-align:center"><div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:6px">${x.l}</div><div style="font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:${x.col}">${x.v}</div><div style="font-size:7px;color:var(--dim);margin-top:4px">${x.sub}</div></div>`).join('');
+}
+
+function exportTxt(){if(!reportText){alert('Erst Report generieren.');return;}const b=new Blob([reportText],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jarvis_report_'+new Date().toISOString().split('T')[0]+'.txt';a.click();}
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. TRADING PRO</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="arc" onclick="startBoot()">
+    <div class="ar ar1"></div>
+    <div class="ar ar2"></div>
+    <div class="ar ar3"></div>
+    <div class="arc-core"><div class="arc-icon">₿</div></div>
+  </div>
+  <div class="boot-name">J.A.R.V.I.S.</div>
+  <div class="boot-sub">TRADING PRO · AUTONOMOUS AI · REMO SCHENK</div>
+  <div class="boot-log" id="boot-log">WARTE AUF AKTIVIERUNG...</div>
+  <div class="boot-bar"><div class="boot-prog" id="boot-prog"></div></div>
+  <div class="boot-tap">◈ ARC REACTOR ANTIPPEN ZUM STARTEN</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt">PAPER TRADING — SIMULATION · KEIN ECHTES GELD</span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+
+  <div id="top">
+    <div class="logo">
+      <div class="lp"></div>
+      <div>
+        <span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span>
+        <div style="font-size:6px;color:var(--dim);letter-spacing:3px">AUTONOMOUS TRADING</div>
+      </div>
+    </div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">CHF —</div></div>
+    <div class="tk2"><div class="tkl">HEUTE P&L</div><div class="tkv g" id="t-day">+0.00%</div></div>
+    <div class="tk2"><div class="tkl">GESAMT P&L</div><div class="tkv w" id="t-total">0.00</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr">
+      <div style="display:flex;align-items:center;gap:5px">
+        <div class="ado" id="ado"></div>
+        <span id="albl" style="font-size:8px;color:var(--dim)">AUTO OFF</span>
+      </div>
+      <div class="md" id="mdbadge">● PAPER</div>
+      <div class="clk" id="clk">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="nav"></div>
+
+  <div id="body">
+
+    <!-- KPI ROW 1: CORE -->
+    <div class="g6">
+      <div class="kpi c">
+        <div class="kl">PORTFOLIO WERT</div>
+        <div class="kv c" id="k-port">CHF —</div>
+        <div class="ks" id="k-pchg">± 0.00</div>
+        <div class="kbar"><div class="kbf" id="k-pbar" style="width:50%;background:var(--cyan)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kl">CASH VERFÜGBAR</div>
+        <div class="kv w" id="k-cash">CHF —</div>
+        <div class="ks" id="k-cashp">—% DES PORTFOLIOS</div>
+      </div>
+      <div class="kpi g">
+        <div class="kl">GESAMT P&L</div>
+        <div class="kv g" id="k-pnl">CHF 0.00</div>
+        <div class="ks g" id="k-pnlp">+0.00%</div>
+      </div>
+      <div class="kpi o">
+        <div class="kl">OFFENE POSITIONEN</div>
+        <div class="kv o" id="k-pos">0</div>
+        <div class="ks" id="k-posv">$0.00 MARKT VALUE</div>
+      </div>
+      <div class="kpi g">
+        <div class="kl">WIN RATE</div>
+        <div class="kv g" id="k-wr">—</div>
+        <div class="ks" id="k-wrs">0 TRADES</div>
+        <div class="kbar"><div class="kbf" id="k-wrb" style="background:var(--green)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kl">TRADES HEUTE</div>
+        <div class="kv w" id="k-today">0</div>
+        <div class="ks" id="k-todaym">MAX — PRO TAG</div>
+      </div>
+    </div>
+
+    <!-- KPI ROW 2: RISK METRICS -->
+    <div class="g6">
+      <div class="kpi c">
+        <div class="kl">SHARPE RATIO</div>
+        <div class="kv c" id="k-sharpe">—</div>
+        <div class="ks">RISIKO-RENDITE · &gt;1.5 SEHR GUT</div>
+      </div>
+      <div class="kpi o">
+        <div class="kl">SORTINO RATIO</div>
+        <div class="kv o" id="k-sortino">—</div>
+        <div class="ks">DOWNSIDE RISK · &gt;2.0 GUT</div>
+      </div>
+      <div class="kpi r">
+        <div class="kl">MAX DRAWDOWN</div>
+        <div class="kv r" id="k-mdd">—</div>
+        <div class="ks">PEAK-TO-TROUGH · &lt;10% GUT</div>
+      </div>
+      <div class="kpi g">
+        <div class="kl">PROFIT FACTOR</div>
+        <div class="kv g" id="k-pf">—</div>
+        <div class="ks">GROSS WIN/LOSS · &gt;1.5 GUT</div>
+      </div>
+      <div class="kpi o">
+        <div class="kl">EXPECTANCY</div>
+        <div class="kv o" id="k-exp">—</div>
+        <div class="ks">Ø P&L PRO TRADE</div>
+      </div>
+      <div class="kpi c">
+        <div class="kl">CALMAR RATIO</div>
+        <div class="kv c" id="k-calmar">—</div>
+        <div class="ks">RETURN / MAX DD · &gt;1.0 GUT</div>
+      </div>
+    </div>
+
+    <!-- EQUITY CHART + SCORE RING -->
+    <div class="g3">
+      <div class="p">
+        <div class="ph">
+          <div class="pt">EQUITY KURVE</div>
+          <div style="display:flex;gap:5px">
+            <div class="pb g">● PAPER</div>
+            <div class="pb" style="color:var(--gold)">— START CHF 200</div>
+          </div>
+        </div>
+        <div class="cw" style="height:190px"><canvas id="eq-c"></canvas></div>
+        <div style="padding:7px 12px;display:flex;gap:16px;flex-wrap:wrap;font-size:8px;color:var(--dim)">
+          <span>START: <span style="color:var(--white)" id="eq-start">CHF 200.00</span></span>
+          <span>MAX: <span style="color:var(--green)" id="eq-max">—</span></span>
+          <span>MIN: <span style="color:var(--red)" id="eq-min">—</span></span>
+          <span>MAX DD: <span style="color:var(--red)" id="eq-dd">—</span></span>
+          <span>RECOVERY FACTOR: <span style="color:var(--gold)" id="eq-rec">—</span></span>
+        </div>
+      </div>
+      <div class="p">
+        <div class="ph"><div class="pt">KI SCORE & ALGO</div><div class="pb o">LIVE</div></div>
+        <div class="rw">
+          <div class="rng">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(0,212,255,.08)" stroke-width="9"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--cyan)" stroke-width="9"
+                stroke-dasharray="314" stroke-dashoffset="314" id="ring"
+                style="transition:all 1s ease;filter:drop-shadow(0 0 7px var(--cyan))"/>
+            </svg>
+            <div class="rt">
+              <div class="rn" id="rnum">—</div>
+              <div class="rl">SCORE</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:0 14px 12px;text-align:center">
+          <div style="font-size:8px;color:var(--dim);margin-bottom:4px" id="algo-active">KEIN ALGORITHMUS AKTIV</div>
+          <div style="font-size:7px;color:var(--dim)" id="last-sig">LETZTES SIGNAL: —</div>
+          <div style="margin-top:8px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap" id="sig-ind"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WATCHLIST -->
+    <div class="p">
+      <div class="ph">
+        <div class="pt">MARKT-WATCHLIST — LIVE PREISE & SIGNALE</div>
+        <div style="display:flex;gap:5px;align-items:center">
+          <div class="pb c" id="wl-ts">—</div>
+          <button class="btn c" style="padding:3px 8px" onclick="refreshMkt()">↻ REFRESH</button>
+          <a href="trading.html" class="btn g" style="padding:3px 8px;text-decoration:none">→ TRADING</a>
+        </div>
+      </div>
+      <div id="wl"></div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /app -->
+
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script>
+let S, priceData;
+
+function startBoot() {
+  const seq = [
+    'NEURAL CORE INITIALISIERT...',
+    'MARKTDATEN VERBINDUNG...',
+    'RSI · MACD · BOLLINGER GELADEN...',
+    'ALGORITHMUS-BIBLIOTHEK AKTIV...',
+    'RISK ENGINE BEREIT...',
+    'KI-ENTSCHEIDUNGSMODUL...',
+    'ALPACA API BEREIT...',
+    'STATISTIK ENGINE ONLINE...',
+    'J.A.R.V.I.S. PRO ONLINE ✓'
+  ];
+  let i = 0;
+  const iv = setInterval(() => {
+    if (i >= seq.length) { clearInterval(iv); launch(); return; }
+    document.getElementById('boot-log').textContent = seq[i];
+    document.getElementById('boot-prog').style.width = ((i + 1) / seq.length * 100) + '%';
+    i++;
+  }, 220);
+}
+
+function launch() {
+  const boot = document.getElementById('boot');
+  boot.classList.add('out');
+  setTimeout(() => {
+    boot.style.display = 'none';
+    document.getElementById('app').classList.add('on');
+    init();
+  }, 600);
+}
+
+function init() {
+  S = JARVIS.load();
+
+  // Init prices
+  const saved = JARVIS.loadPrices();
+  if (saved.prices && Object.keys(saved.prices).length) {
+    priceData = saved;
+  } else {
+    priceData = ENGINE.initPrices();
+    JARVIS.savePrices(priceData);
+  }
+  S.prices = priceData.prices;
+
+  JARVIS.buildNav('dashboard');
+  JARVIS.buildStrip(S.cfg.mode);
+  JARVIS.updateHeader(S);
+  updateKPIs();
+  renderWatchlist();
+  drawEquityChart();
+  updateScore();
+  JARVIS.startTicker(priceData.prices, priceData.hist);
+  JARVIS.updateClock();
+
+  setInterval(tick, 8000);
+  setInterval(JARVIS.updateClock, 1000);
+}
+
+function tick() {
+  priceData = ENGINE.tickPrices(priceData.prices, priceData.hist);
+  S.prices  = priceData.prices;
+  JARVIS.savePrices(priceData);
+
+  const triggered = ENGINE.checkSLTP(S);
+  triggered.forEach(t => {
+    if (t.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); }
+  });
+
+  ENGINE.updatePortfolioValue(S);
+  JARVIS.save(S);
+  JARVIS.startTicker(priceData.prices, priceData.hist);
+  renderWatchlist();
+  updateKPIs();
+  JARVIS.updateHeader(S);
+  drawEquityChart();
+  updateScore();
+
+  if (S.autoOn && S.activeAlgo && S.activeAlgo !== 'ai') {
+    const res = ENGINE.autoTick(S, S.activeAlgo, priceData.prices, priceData.hist);
+    if (res?.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); }
+  }
+}
+
+function updateKPIs() {
+  const diff  = S.portfolio - 200;
+  const pct   = diff / 200 * 100;
+  const stats = JARVIS.calcStats(S);
+
+  JARVIS.el('k-port', 'CHF ' + S.portfolio.toFixed(2));
+  const pc = document.getElementById('k-pchg');
+  if (pc) { pc.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' (' + pct.toFixed(2) + '%)'; pc.className = 'ks ' + (diff >= 0 ? 'g' : 'r'); }
+
+  JARVIS.el('k-cash', 'CHF ' + S.cash.toFixed(2));
+  JARVIS.el('k-cashp', (S.cash / S.portfolio * 100).toFixed(0) + '% DES PORTFOLIOS');
+
+  const pe = document.getElementById('k-pnl');
+  if (pe) { pe.textContent = (diff >= 0 ? '+ CHF ' : '- CHF ') + Math.abs(diff).toFixed(2); pe.className = 'kv ' + (diff >= 0 ? 'g' : 'r'); }
+  const pp = document.getElementById('k-pnlp');
+  if (pp) { pp.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%'; pp.className = 'ks ' + (pct >= 0 ? 'g' : 'r'); }
+
+  JARVIS.el('k-pos', Object.keys(S.positions).length);
+  const posVal = Object.keys(S.positions).reduce((a, sym) => a + S.positions[sym].qty * (S.prices[sym] || 0), 0);
+  JARVIS.el('k-posv', '$' + posVal.toFixed(2) + ' MARKT VALUE');
+
+  JARVIS.el('k-wr', stats.wr ? (Math.round(stats.wr * 100) + '%') : '—');
+  JARVIS.el('k-wrs', stats.wins + ' WINS / ' + stats.losses + ' LOSSES');
+  const wrb = document.getElementById('k-wrb');
+  if (wrb) wrb.style.width = (stats.wr * 100) + '%';
+
+  JARVIS.el('k-today', S.tradesToday || 0);
+  JARVIS.el('k-todaym', 'MAX ' + S.cfg.md + ' PRO TAG');
+
+  // Risk metrics
+  const se = document.getElementById('k-sharpe');
+  if (se) { se.textContent = stats.sharpe || '—'; se.className = 'kv ' + (stats.sharpe > 1.5 ? 'g' : stats.sharpe > 0.5 ? 'c' : 'r'); }
+  JARVIS.el('k-sortino', stats.sortino || '—');
+  JARVIS.el('k-mdd', stats.mdd ? ('-' + stats.mdd + '%') : '—');
+  const pfe = document.getElementById('k-pf');
+  if (pfe) { pfe.textContent = stats.pf || '—'; pfe.className = 'kv ' + (stats.pf > 1.5 ? 'g' : stats.pf > 1 ? 'c' : 'r'); }
+  JARVIS.el('k-exp', (stats.exp >= 0 ? '+' : '') + stats.exp + ' CHF' || '—');
+  JARVIS.el('k-calmar', stats.calmar || '—');
+
+  // Progress bar
+  const pb = document.getElementById('k-pbar');
+  if (pb) { pb.style.width = Math.min(100, Math.max(0, 50 + pct * 2)) + '%'; pb.style.background = pct >= 0 ? 'var(--green)' : 'var(--red)'; }
+
+  // Equity sidebar
+  JARVIS.el('eq-max', 'CHF ' + Math.max(...S.equityHistory).toFixed(2));
+  JARVIS.el('eq-min', 'CHF ' + Math.min(...S.equityHistory).toFixed(2));
+  JARVIS.el('eq-dd', stats.mdd ? ('-' + stats.mdd + '%') : '—');
+  const rf = stats.mdd > 0 ? +(Math.abs(pct) / stats.mdd).toFixed(2) : 0;
+  JARVIS.el('eq-rec', rf || '—');
+}
+
+function drawEquityChart() {
+  CHARTS.drawEquity('eq-c', S.equityHistory, 200);
+}
+
+function updateScore() {
+  const stats = JARVIS.calcStats(S);
+  const pct   = (S.portfolio - 200) / 200;
+  const score = Math.min(100, Math.max(0, Math.round(stats.wr * 40 + pct * 200 + 35)));
+  const circ  = document.getElementById('ring');
+  if (circ) {
+    circ.style.strokeDashoffset = 314 - (314 * score / 100);
+    circ.style.stroke = score > 65 ? 'var(--green)' : score > 45 ? 'var(--gold)' : 'var(--red)';
+  }
+  JARVIS.el('rnum', score);
+
+  if (S.activeAlgo) {
+    const si = document.getElementById('sig-ind');
+    if (si) si.innerHTML = JARVIS.SYMS.slice(0, 5).map(sym => {
+      const sig = ENGINE.getSignal(sym, S.activeAlgo, priceData.prices, priceData.hist, S.cfg);
+      const cls = sig === 'BUY' ? 'buy' : sig === 'SELL' ? 'sell' : 'hold';
+      return `<span class="sig ${cls}" style="font-size:6px">${sym}:${sig === 'BUY' ? '▲' : sig === 'SELL' ? '▼' : '—'}</span>`;
+    }).join('');
+  }
+}
+
+function renderWatchlist() {
+  const c = document.getElementById('wl');
+  if (!c) return;
+  const rows = JARVIS.SYMS.map(sym => {
+    const price = priceData.prices[sym] || ENGINE.BASE?.[sym] || 0;
+    const h     = priceData.hist[sym]   || [];
+    const prev  = h.length > 1 ? h[h.length - 2].c : price;
+    const chg   = (price - prev) / prev * 100;
+    const sig   = S.activeAlgo ? ENGINE.getSignal(sym, S.activeAlgo, priceData.prices, priceData.hist, S.cfg) : 'HOLD';
+    const conf  = S.activeAlgo ? ENGINE.getConfidence(sym, S.activeAlgo, priceData.prices, priceData.hist, S.cfg) : 0;
+    const sigCls = sig === 'BUY' ? 'buy' : sig === 'SELL' ? 'sell' : 'hold';
+    const sigLbl = sig === 'BUY' ? 'KAUFEN' : sig === 'SELL' ? 'VERKAUFEN' : 'HALTEN';
+    const pos   = S.positions[sym];
+    const posPct = pos ? ((price - pos.avgPrice) / pos.avgPrice * 100).toFixed(1) + '%' : '—';
+    return `<tr>
+      <td class="tk">${sym}</td>
+      <td style="color:var(--dim);font-size:8px">${JARVIS.NAMES[sym]}</td>
+      <td style="color:var(--white)">$${price.toFixed(2)}</td>
+      <td class="${chg >= 0 ? 'pg' : 'pr'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</td>
+      <td><span class="sig ${sigCls}">${sigLbl}</span></td>
+      <td style="color:var(--gold);font-size:8px">${sig !== 'HOLD' ? conf.toFixed(0) + '%' : '—'}</td>
+      <td style="color:${pos ? (parseFloat(posPct) >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--dim)'}">${posPct}</td>
+      <td>
+        <button class="btn g" style="padding:2px 7px;font-size:7px" onclick="quickBuy('${sym}')">▲</button>
+        <a href="trading.html" class="btn" style="padding:2px 7px;font-size:7px">→</a>
+      </td>
+    </tr>`;
+  }).join('');
+  c.innerHTML = `<table class="tbl" style="width:100%">
+    <thead><tr><th>SYM</th><th>NAME</th><th>PREIS</th><th>CHG</th><th>SIGNAL</th><th>KONFIDENZ</th><th>MEINE POS</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+  JARVIS.el('wl-ts', 'UPDATED ' + new Date().toLocaleTimeString());
+}
+
+function refreshMkt() { renderWatchlist(); }
+
+function quickBuy(sym) {
+  const price  = priceData.prices[sym] || 0;
+  const qty    = Math.max(.001, S.cash * (S.cfg.rp / 100) / price);
+  const res    = ENGINE.executeTrade(S, sym, qty, 'buy', 'QUICK-BUY');
+  if (res.ok) {
+    ENGINE.updatePortfolioValue(S);
+    JARVIS.save(S);
+    updateKPIs();
+    renderWatchlist();
+    JARVIS.updateHeader(S);
+    alert('✓ ' + res.msg);
+  } else {
+    alert('✗ ' + res.msg);
+  }
+}
+</script>
+</body>
+</html>

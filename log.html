@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADE LOG — J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim)">TRADE LOG</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">—</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr"><div class="clk" id="clk">--:--:--</div></div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+    <div class="g5">
+      <div class="kpi g"><div class="kl">GESAMT P&L</div><div class="kv g" id="s-pnl">CHF 0.00</div></div>
+      <div class="kpi o"><div class="kl">WIN RATE</div><div class="kv o" id="s-wr">—</div></div>
+      <div class="kpi g"><div class="kl">BEST TRADE</div><div class="kv g" id="s-best">—</div></div>
+      <div class="kpi r"><div class="kl">WORST TRADE</div><div class="kv r" id="s-worst">—</div></div>
+      <div class="kpi c"><div class="kl">Ø TRADE P&L</div><div class="kv c" id="s-avg">—</div></div>
+    </div>
+    <div class="p">
+      <div class="ph">
+        <div class="pt">TRADE PROTOKOLL</div>
+        <div style="display:flex;gap:5px;align-items:center">
+          <div class="pb" id="log-cnt">0 TRADES</div>
+          <select class="sel" id="log-filter" style="padding:2px 6px;font-size:7px" onchange="renderLog()">
+            <option value="all">ALLE</option><option value="BUY">NUR BUY</option><option value="SELL">NUR SELL</option>
+          </select>
+          <button class="btn r" style="padding:2px 7px" onclick="clearLog()">✕ RESET</button>
+          <button class="btn c" style="padding:2px 7px" onclick="exportCSV()">↓ CSV</button>
+          <button class="btn o" style="padding:2px 7px" onclick="exportJSON()">↓ JSON</button>
+        </div>
+      </div>
+      <div id="tlog"></div>
+    </div>
+  </div>
+</div>
+<script src="js/state.js"></script>
+<script>
+let S;
+window.addEventListener('load', () => {
+  S = JARVIS.load();
+  JARVIS.buildNav('log'); JARVIS.buildStrip(S.cfg.mode); JARVIS.updateHeader(S); JARVIS.updateClock();
+  setInterval(JARVIS.updateClock,1000);
+  renderStats(); renderLog();
+});
+
+function renderStats() {
+  const s = JARVIS.calcStats(S);
+  const sp=document.getElementById('s-pnl');
+  if(sp){sp.textContent=(parseFloat(s.totalPnl)>=0?'+ CHF ':'- CHF ')+Math.abs(parseFloat(s.totalPnl)).toFixed(2);sp.className='kv '+(parseFloat(s.totalPnl)>=0?'g':'r');}
+  JARVIS.el('s-wr',s.wr?(Math.round(s.wr*100)+'%'):'—');
+  JARVIS.el('s-best',s.best>0?'+CHF '+s.best:'—');
+  JARVIS.el('s-worst',s.worst<0?s.worst+' CHF':'—');
+  JARVIS.el('s-avg',(s.avgPnl>=0?'+':'')+s.avgPnl+' CHF');
+}
+
+function renderLog() {
+  const c=document.getElementById('tlog'); if(!c)return;
+  const filter=document.getElementById('log-filter')?.value||'all';
+  const trades=filter==='all'?S.trades:S.trades.filter(t=>t.side===filter);
+  JARVIS.el('log-cnt',S.trades.length+' TRADES');
+  if(!trades.length){c.innerHTML='<div style="padding:30px;text-align:center;color:var(--dim);font-size:8px">KEINE TRADES — GEHE ZU TRADING UM ZU STARTEN</div>';return;}
+  const rows=[...trades].reverse().map(t=>`<tr>
+    <td class="${t.side==='BUY'?'pg':'pr'}" style="font-weight:700">${t.side==='BUY'?'▲':'▼'} ${t.side}</td>
+    <td class="tk">${t.sym}</td>
+    <td>${t.qty.toFixed(4)}</td>
+    <td>$${t.price.toFixed(2)}</td>
+    <td class="${!t.pnl?'':t.pnl>=0?'pg':'pr'}">${t.pnl?((t.pnl>=0?'+':'')+t.pnl.toFixed(2)+' CHF'):'—'}</td>
+    <td style="color:var(--dim);font-size:7px">${t.src}</td>
+    <td style="color:var(--dim);font-size:7px">${t.time}</td>
+    <td style="color:var(--dim);font-size:7px">${t.date}</td>
+  </tr>`).join('');
+  c.innerHTML=`<table class="tbl" style="width:100%"><thead><tr><th>SIDE</th><th>SYM</th><th>QTY</th><th>PREIS</th><th>P&L</th><th>ALGO</th><th>ZEIT</th><th>DATUM</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function clearLog(){if(!confirm('Alle Trades löschen?'))return;S.trades=[];JARVIS.save(S);renderStats();renderLog();JARVIS.updateHeader(S);}
+function exportCSV(){const r=['SIDE,SYM,QTY,PREIS,PNL,SRC,TIME,DATE'];S.trades.forEach(t=>r.push([t.side,t.sym,t.qty,t.price,t.pnl||0,t.src,t.time,t.date].join(',')));const b=new Blob([r.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jarvis_trades_'+new Date().toISOString().split('T')[0]+'.csv';a.click();}
+function exportJSON(){const data={portfolio:S.portfolio,cash:S.cash,trades:S.trades,stats:JARVIS.calcStats(S),positions:S.positions,generated:new Date().toISOString()};const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jarvis_data_'+new Date().toISOString().split('T')[0]+'.json';a.click();}
+</script>
+</body>
+</html>

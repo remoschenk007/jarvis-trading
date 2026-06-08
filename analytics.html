@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANALYTICS — J.A.R.V.I.S. TRADING</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim);letter-spacing:3px">ANALYTICS</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">CHF —</div></div>
+    <div class="tk2"><div class="tkl">HEUTE P&L</div><div class="tkv g" id="t-day">+0.00%</div></div>
+    <div class="tk2"><div class="tkl">GESAMT P&L</div><div class="tkv w" id="t-total">0.00</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr"><div class="clk" id="clk">--:--:--</div></div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+
+    <!-- FULL METRICS GRID -->
+    <div class="p">
+      <div class="ph"><div class="pt">PERFORMANCE ANALYTICS — VOLLSTÄNDIG</div><div class="pb o">PROFESSIONAL METRICS</div></div>
+      <div style="padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px" id="full-stats"></div>
+    </div>
+
+    <!-- ALGO BREAKDOWN + SYMBOL HEATMAP -->
+    <div class="g2">
+      <div class="p">
+        <div class="ph"><div class="pt">ALGO PERFORMANCE BREAKDOWN</div><div class="pb c">PER STRATEGIE</div></div>
+        <div id="algo-breakdown" style="padding:14px;min-height:80px"></div>
+      </div>
+      <div class="p">
+        <div class="ph"><div class="pt">SYMBOL PERFORMANCE HEATMAP</div><div class="pb">P&L PER TICKER</div></div>
+        <div id="sym-hm" style="padding:12px;display:grid;grid-template-columns:repeat(9,1fr);gap:5px"></div>
+      </div>
+    </div>
+
+    <!-- DISTRIBUTION + DRAWDOWN CHARTS -->
+    <div class="g2">
+      <div class="p">
+        <div class="ph"><div class="pt">P&L DISTRIBUTION</div><div class="pb">ALLE TRADES</div></div>
+        <div class="cw" style="height:160px"><canvas id="dist-c"></canvas></div>
+      </div>
+      <div class="p">
+        <div class="ph"><div class="pt">DRAWDOWN VERLAUF</div><div class="pb r">RISIKO</div></div>
+        <div class="cw" style="height:160px"><canvas id="dd-c"></canvas></div>
+      </div>
+    </div>
+
+    <!-- RISK INTERPRETATION -->
+    <div class="p">
+      <div class="ph"><div class="pt">METRIKEN INTERPRETATION</div><div class="pb c">BENCHMARK GUIDE</div></div>
+      <div style="padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div style="background:rgba(0,0,0,.3);border:1px solid var(--b2);padding:12px">
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:8px">SHARPE RATIO</div>
+          <div style="font-size:8px;color:var(--dim);line-height:1.7">
+            <span style="color:var(--red)">&lt; 0.5</span> — Schlecht<br>
+            <span style="color:var(--gold)">0.5 – 1.0</span> — Akzeptabel<br>
+            <span style="color:var(--green)">1.0 – 1.5</span> — Gut<br>
+            <span style="color:var(--green)">1.5 – 2.0</span> — Sehr gut<br>
+            <span style="color:var(--cyan)">&gt; 2.0</span> — Exzellent
+          </div>
+        </div>
+        <div style="background:rgba(0,0,0,.3);border:1px solid var(--b2);padding:12px">
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:8px">MAX DRAWDOWN</div>
+          <div style="font-size:8px;color:var(--dim);line-height:1.7">
+            <span style="color:var(--green)">&lt; 5%</span> — Sehr konservativ<br>
+            <span style="color:var(--green)">5 – 10%</span> — Konservativ<br>
+            <span style="color:var(--gold)">10 – 20%</span> — Moderat<br>
+            <span style="color:var(--red)">20 – 30%</span> — Aggressiv<br>
+            <span style="color:var(--red)">&gt; 30%</span> — Gefährlich
+          </div>
+        </div>
+        <div style="background:rgba(0,0,0,.3);border:1px solid var(--b2);padding:12px">
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:8px">PROFIT FACTOR</div>
+          <div style="font-size:8px;color:var(--dim);line-height:1.7">
+            <span style="color:var(--red)">&lt; 1.0</span> — Verlustbringend<br>
+            <span style="color:var(--gold)">1.0 – 1.25</span> — Break-even<br>
+            <span style="color:var(--green)">1.25 – 1.5</span> — Profitabel<br>
+            <span style="color:var(--green)">1.5 – 2.0</span> — Gut<br>
+            <span style="color:var(--cyan)">&gt; 2.0</span> — Sehr gut
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script>
+let S, priceData;
+
+window.addEventListener('load', () => {
+  S         = JARVIS.load();
+  priceData = JARVIS.loadPrices();
+  if (!priceData.prices) priceData = ENGINE.initPrices();
+  S.prices  = priceData.prices;
+
+  JARVIS.buildNav('analytics');
+  JARVIS.buildStrip(S.cfg.mode);
+  JARVIS.updateHeader(S);
+  JARVIS.updateClock();
+  JARVIS.startTicker(priceData.prices, priceData.hist);
+  setInterval(JARVIS.updateClock, 1000);
+
+  renderAll();
+});
+
+function renderAll() {
+  renderFullStats();
+  renderAlgoBreakdown();
+  renderSymHeatmap();
+  CHARTS.drawDistribution('dist-c', S.trades);
+  CHARTS.drawDrawdown('dd-c', S.equityHistory);
+}
+
+function renderFullStats() {
+  const s   = JARVIS.calcStats(S);
+  const pnl = S.portfolio - 200;
+  const pct = (pnl / 200 * 100).toFixed(2);
+
+  const metrics = [
+    { l:'PORTFOLIO',      v:'CHF '+S.portfolio.toFixed(2),                             c:'c' },
+    { l:'TOTAL RETURN',   v:(pct >= 0 ? '+' : '') + pct + '%',                         c: pnl >= 0 ? 'g' : 'r' },
+    { l:'GESAMT P&L',     v:(pnl >= 0 ? '+' : '') + pnl.toFixed(2) + ' CHF',          c: pnl >= 0 ? 'g' : 'r' },
+    { l:'CASH',           v:'CHF '+S.cash.toFixed(2),                                  c:'w' },
+    { l:'WIN RATE',       v: s.wr ? (Math.round(s.wr*100)+'%') : '—',                 c:'o' },
+    { l:'TOTAL TRADES',   v: s.totalTrades,                                            c:'w' },
+    { l:'WINS',           v: s.wins,                                                   c:'g' },
+    { l:'LOSSES',         v: s.losses,                                                 c:'r' },
+    { l:'SHARPE RATIO',   v: s.sharpe || '—',                                         c: s.sharpe > 1.5 ? 'g' : s.sharpe > 0.5 ? 'c' : 'r' },
+    { l:'SORTINO RATIO',  v: s.sortino || '—',                                        c: s.sortino > 2 ? 'g' : s.sortino > 1 ? 'o' : 'r' },
+    { l:'CALMAR RATIO',   v: s.calmar || '—',                                         c: s.calmar > 2 ? 'g' : s.calmar > 1 ? 'o' : 'r' },
+    { l:'MAX DRAWDOWN',   v: s.mdd ? ('-'+s.mdd+'%') : '—',                          c:'r' },
+    { l:'PROFIT FACTOR',  v: s.pf || '—',                                             c: s.pf > 1.5 ? 'g' : s.pf > 1 ? 'c' : 'r' },
+    { l:'EXPECTANCY',     v: (s.exp >= 0 ? '+' : '') + s.exp + ' CHF' || '—',        c: s.exp >= 0 ? 'g' : 'r' },
+    { l:'BEST TRADE',     v: s.best > 0 ? '+ CHF '+s.best : '—',                     c:'g' },
+    { l:'WORST TRADE',    v: s.worst < 0 ? s.worst+' CHF' : '—',                     c:'r' },
+    { l:'Ø TRADE P&L',   v: (s.avgPnl >= 0 ? '+' : '') + s.avgPnl + ' CHF',         c: s.avgPnl >= 0 ? 'g' : 'r' },
+    { l:'OFFENE POS',     v: Object.keys(S.positions).length,                         c:'o' },
+  ];
+
+  const c = document.getElementById('full-stats');
+  if (c) c.innerHTML = metrics.map(m =>
+    `<div class="sc"><div class="scl">${m.l}</div><div class="scv ${m.c || ''}">${m.v}</div></div>`
+  ).join('');
+}
+
+function renderAlgoBreakdown() {
+  const c = document.getElementById('algo-breakdown');
+  if (!c) return;
+  const byAlgo = {};
+  S.trades.filter(t => t.side === 'SELL').forEach(t => {
+    const k = t.src;
+    if (!byAlgo[k]) byAlgo[k] = { t: 0, w: 0, p: 0, best: 0, worst: 0 };
+    byAlgo[k].t++;
+    if (t.pnl > 0) byAlgo[k].w++;
+    byAlgo[k].p += t.pnl;
+    byAlgo[k].best  = Math.max(byAlgo[k].best, t.pnl);
+    byAlgo[k].worst = Math.min(byAlgo[k].worst, t.pnl);
+  });
+
+  if (!Object.keys(byAlgo).length) {
+    c.innerHTML = '<div style="color:var(--dim);font-size:8px;text-align:center;padding:20px">NOCH KEINE CLOSED TRADES</div>';
+    return;
+  }
+
+  c.innerHTML = Object.keys(byAlgo).map(k => {
+    const a  = byAlgo[k];
+    const wr = Math.round(a.w / a.t * 100);
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--b2)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:9px;color:var(--white)">${k}</span>
+        <span style="font-size:8px;color:${a.p >= 0 ? 'var(--green)' : 'var(--red)'}">${a.p >= 0 ? '+' : ''}${a.p.toFixed(2)} CHF</span>
+      </div>
+      <div style="display:flex;gap:10px;font-size:7px">
+        <span style="color:var(--dim)">${a.t} TRADES</span>
+        <span style="color:var(--gold)">${wr}% WIN</span>
+        <span style="color:var(--green)">BEST: +${a.best.toFixed(2)}</span>
+        <span style="color:var(--red)">WORST: ${a.worst.toFixed(2)}</span>
+      </div>
+      <div class="pbw" style="margin-top:5px">
+        <div class="pb2" style="width:${wr}%;background:${wr > 55 ? 'var(--green)' : wr > 40 ? 'var(--gold)' : 'var(--red)'}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSymHeatmap() {
+  const c = document.getElementById('sym-hm');
+  if (!c) return;
+  const byS = {};
+  S.trades.filter(t => t.side === 'SELL').forEach(t => {
+    if (!byS[t.sym]) byS[t.sym] = { pnl: 0, trades: 0 };
+    byS[t.sym].pnl += t.pnl;
+    byS[t.sym].trades++;
+  });
+  c.innerHTML = JARVIS.SYMS.map(sym => {
+    const d   = byS[sym] || { pnl: 0, trades: 0 };
+    const col = d.pnl > 0
+      ? `rgba(0,255,136,${Math.min(.8, d.pnl / 10 + .15)})`
+      : d.pnl < 0
+      ? `rgba(255,51,85,${Math.min(.8, Math.abs(d.pnl) / 10 + .15)})`
+      : 'rgba(13,45,66,0.5)';
+    return `<div style="background:${col};padding:8px 4px;text-align:center;border:1px solid var(--b2)">
+      <div style="font-family:'Orbitron',monospace;font-size:7px;color:var(--white)">${sym}</div>
+      <div style="font-size:7px;color:${d.pnl >= 0 ? 'var(--green)' : 'var(--red)'};margin-top:2px">${d.pnl >= 0 ? '+' : ''}${d.pnl.toFixed(1)}</div>
+      <div style="font-size:6px;color:var(--dim)">${d.trades}T</div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADING — J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app" class="on">
+  <div id="strip" class="paper"><span>◈</span><span id="stxt"></span></div>
+  <div id="tkbar"><div class="tkin" id="ticker"></div></div>
+  <div id="top">
+    <div class="logo"><div class="lp"></div><div><span class="lt">J.A.R.V.I.S.</span><span class="lv">PRO</span><div style="font-size:6px;color:var(--dim);letter-spacing:3px">LIVE TRADING</div></div></div>
+    <div class="tk2"><div class="tkl">PORTFOLIO</div><div class="tkv c" id="t-port">CHF —</div></div>
+    <div class="tk2"><div class="tkl">HEUTE P&L</div><div class="tkv g" id="t-day">+0.00%</div></div>
+    <div class="tk2"><div class="tkl">GESAMT P&L</div><div class="tkv w" id="t-total">0.00</div></div>
+    <div class="tk2"><div class="tkl">WIN RATE</div><div class="tkv o" id="t-wr">—</div></div>
+    <div class="tk2"><div class="tkl">SHARPE</div><div class="tkv c" id="t-sharpe">—</div></div>
+    <div class="tk2"><div class="tkl">MAX DD</div><div class="tkv r" id="t-mdd">—</div></div>
+    <div class="tk2"><div class="tkl">TRADES</div><div class="tkv w" id="t-trades">0</div></div>
+    <div class="tr">
+      <div style="display:flex;align-items:center;gap:5px"><div class="ado" id="ado"></div><span id="albl" style="font-size:8px;color:var(--dim)">AUTO OFF</span></div>
+      <div class="md" id="mdbadge">● PAPER</div>
+      <div class="clk" id="clk">--:--:--</div>
+    </div>
+  </div>
+  <div id="nav"></div>
+  <div id="body">
+
+    <div class="g3">
+      <!-- CHART -->
+      <div class="p">
+        <div class="ph">
+          <div class="pt">CHART — <span id="c-sym" style="color:var(--gold)">AAPL</span></div>
+          <div style="display:flex;gap:5px"><div class="pb c">CANDLESTICK + EMA20</div></div>
+        </div>
+        <div class="cw" style="height:260px"><canvas id="pc"></canvas></div>
+        <div style="padding:7px 12px;display:flex;gap:14px;flex-wrap:wrap;font-size:8px">
+          <span style="color:var(--dim)">RSI: <span id="i-rsi" style="color:var(--cyan)">—</span></span>
+          <span style="color:var(--dim)">MACD: <span id="i-macd" style="color:var(--cyan)">—</span></span>
+          <span style="color:var(--dim)">EMA20: <span id="i-ema" style="color:var(--cyan)">—</span></span>
+          <span style="color:var(--dim)">BB WIDTH: <span id="i-bb" style="color:var(--cyan)">—</span></span>
+          <span style="color:var(--dim)">SIGNAL: <span id="i-sig">—</span></span>
+          <span style="color:var(--dim)">KONFIDENZ: <span id="i-conf" style="color:var(--gold)">—</span></span>
+        </div>
+        <div class="cr">
+          <select class="sel" id="t-sym" onchange="loadChart()">
+            <option>AAPL</option><option>TSLA</option><option>NVDA</option><option>MSFT</option>
+            <option>AMZN</option><option>META</option><option>GOOGL</option><option>SPY</option><option>QQQ</option>
+          </select>
+          <select class="sel" id="t-qmode">
+            <option value="pct">% KAPITAL</option>
+            <option value="chf">CHF BETRAG</option>
+            <option value="qty">STÜCK</option>
+          </select>
+          <input class="inp" id="t-qty" type="number" value="5" min="0.001" step="0.1" style="width:70px">
+          <button class="btn g" onclick="mTrade('buy')">▲ KAUFEN</button>
+          <button class="btn r" onclick="mTrade('sell')">▼ VERKAUFEN</button>
+          <button class="btn o" onclick="kiDecide()">◈ KI ENTSCHEID</button>
+        </div>
+      </div>
+
+      <!-- POSITIONS -->
+      <div class="p">
+        <div class="ph"><div class="pt">OFFENE POSITIONEN</div><div class="pb" id="pc-count">0 POSITIONEN</div></div>
+        <div id="pos-c" style="min-height:80px"></div>
+        <div class="cr">
+          <button class="btn r" onclick="closeAll()">✕ ALLE SCHLIEßEN</button>
+          <button class="btn c" onclick="syncAlpaca()">↻ SYNC ALPACA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTO ENGINE -->
+    <div class="p">
+      <div class="ph"><div class="pt">AUTO-TRADING ENGINE</div><div class="pb o">VOLLAUTONIMISCH · KI-GESTEUERT</div></div>
+      <div style="padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end">
+        <div>
+          <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">ALGORITHMUS</div>
+          <select class="sel" id="auto-algo" style="width:100%">
+            <option value="momentum">MOMENTUM (RSI+MACD)</option>
+            <option value="meanrev">MEAN REVERSION</option>
+            <option value="breakout">BREAKOUT</option>
+            <option value="ai">KI-VOLLAUTONOMISCH</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">RISIKO / TRADE</div>
+          <div style="display:flex;align-items:center;gap:5px">
+            <input class="inp" id="r-pct" type="number" value="5" min="1" max="50" style="width:55px">
+            <span style="font-size:8px;color:var(--dim)">% KAPITAL</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">SCAN INTERVAL</div>
+          <select class="sel" id="auto-iv" style="width:100%">
+            <option value="10000">10 SEK</option>
+            <option value="30000" selected>30 SEK</option>
+            <option value="60000">1 MIN</option>
+            <option value="300000">5 MIN</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">AUTO-TRADING</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="tgl" id="auto-tgl" onclick="toggleAuto()"></div>
+            <span id="auto-lbl" style="font-size:8px;color:var(--dim)">OFF</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn c" onclick="runOnce()">▷ EINMAL</button>
+          <button class="btn o" onclick="fullKIScan()">◈ KI SCAN</button>
+        </div>
+      </div>
+      <div style="padding:0 12px 10px;font-size:8px;color:var(--dim)" id="auto-status">STATUS: BEREIT — WÄHLE ALGORITHMUS UND AKTIVIERE AUTO-TRADING</div>
+    </div>
+
+    <!-- TRADE FEEDBACK -->
+    <div class="p">
+      <div class="ph"><div class="pt">TRADE FEEDBACK</div><div class="pb c">LETZTE AKTIONEN</div></div>
+      <div id="trade-feed" style="padding:12px;max-height:180px;overflow-y:auto;font-size:9px;color:var(--dim)">
+        WARTE AUF ERSTEN TRADE...
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ki.js"></script>
+<script src="js/charts.js"></script>
+<script>
+let S, priceData, autoTimer = null;
+
+window.addEventListener('load', () => {
+  S         = JARVIS.load();
+  priceData = JARVIS.loadPrices();
+  if (!priceData.prices) priceData = ENGINE.initPrices();
+  S.prices  = priceData.prices;
+
+  JARVIS.buildNav('trading');
+  JARVIS.buildStrip(S.cfg.mode);
+  JARVIS.updateHeader(S);
+  JARVIS.updateClock();
+  JARVIS.startTicker(priceData.prices, priceData.hist);
+  setInterval(JARVIS.updateClock, 1000);
+
+  // Restore auto state
+  if (S.autoOn && S.activeAlgo) {
+    document.getElementById('auto-algo').value = S.activeAlgo;
+    document.getElementById('auto-tgl').classList.add('on');
+    document.getElementById('auto-lbl').textContent = '● AKTIV';
+    document.getElementById('ado').classList.add('on');
+    document.getElementById('albl').textContent = 'AUTO ON';
+    startAutoTimer();
+  }
+
+  renderPositions();
+  loadChart();
+  setInterval(tick, 8000);
+});
+
+function tick() {
+  priceData = ENGINE.tickPrices(priceData.prices, priceData.hist);
+  S.prices  = priceData.prices;
+  const triggered = ENGINE.checkSLTP(S);
+  triggered.forEach(t => { if (t.ok) addFeed(t.type === 'SL' ? '⚠ STOP LOSS' : '★ TAKE PROFIT', t.sym, t.msg); });
+  ENGINE.updatePortfolioValue(S);
+  JARVIS.save(S);
+  JARVIS.startTicker(priceData.prices, priceData.hist);
+  JARVIS.updateHeader(S);
+  renderPositions();
+  loadChart();
+}
+
+function loadChart() {
+  const sym = document.getElementById('t-sym').value;
+  document.getElementById('c-sym').textContent = sym;
+  CHARTS.drawCandles('pc', priceData.hist[sym] || [], S.positions, sym);
+  const ind = ENGINE.getIndicators(sym, priceData.prices, priceData.hist);
+  const rsiEl = document.getElementById('i-rsi');
+  if (rsiEl) { rsiEl.textContent = ind.rsi.toFixed(1); rsiEl.style.color = ind.rsi < 35 ? 'var(--green)' : ind.rsi > 65 ? 'var(--red)' : 'var(--cyan)'; }
+  const macdEl = document.getElementById('i-macd');
+  if (macdEl) { macdEl.textContent = ind.macd.line.toFixed(4); macdEl.style.color = ind.macd.line > 0 ? 'var(--green)' : 'var(--red)'; }
+  JARVIS.el('i-ema', '$' + ind.ema20.toFixed(2));
+  JARVIS.el('i-bb', ind.bb.w.toFixed(1) + '%');
+  const algo = S.activeAlgo || 'momentum';
+  const sig  = ENGINE.getSignal(sym, algo, priceData.prices, priceData.hist, S.cfg);
+  const conf = ENGINE.getConfidence(sym, algo, priceData.prices, priceData.hist, S.cfg);
+  const sigEl = document.getElementById('i-sig');
+  if (sigEl) { sigEl.textContent = sig === 'BUY' ? 'KAUFEN' : sig === 'SELL' ? 'VERKAUFEN' : 'HALTEN'; sigEl.style.color = sig === 'BUY' ? 'var(--green)' : sig === 'SELL' ? 'var(--red)' : 'var(--dim)'; }
+  JARVIS.el('i-conf', conf.toFixed(0) + '%');
+}
+
+function mTrade(side) {
+  const sym   = document.getElementById('t-sym').value;
+  const mode  = document.getElementById('t-qmode').value;
+  const val   = parseFloat(document.getElementById('t-qty').value) || 5;
+  const price = priceData.prices[sym] || 0;
+  let qty;
+  if (side === 'buy') {
+    qty = mode === 'pct' ? Math.max(.001, S.cash * (val/100) / price) : mode === 'chf' ? Math.max(.001, val/price) : val;
+  } else {
+    qty = S.positions[sym]?.qty || 0;
+  }
+  const res = ENGINE.executeTrade(S, sym, qty, side, 'MANUELL');
+  if (res.ok) {
+    ENGINE.updatePortfolioValue(S);
+    JARVIS.save(S);
+    JARVIS.updateHeader(S);
+    renderPositions();
+    addFeed(side === 'buy' ? '▲ BUY' : '▼ SELL', sym, res.msg);
+    if (S.connected) ENGINE.placeAlpacaOrder(sym, qty, side, S.cfg).catch(() => {});
+  } else {
+    addFeed('✗ FEHLER', sym, res.msg);
+  }
+}
+
+function closeAll() {
+  Object.keys(S.positions).forEach(sym => {
+    const pos = S.positions[sym];
+    if (pos?.qty > .0001) {
+      const res = ENGINE.executeTrade(S, sym, pos.qty, 'sell', 'CLOSE-ALL');
+      if (res.ok) addFeed('▼ CLOSE', sym, res.msg);
+    }
+  });
+  ENGINE.updatePortfolioValue(S);
+  JARVIS.save(S);
+  JARVIS.updateHeader(S);
+  renderPositions();
+}
+
+function renderPositions() {
+  const c    = document.getElementById('pos-c');
+  const keys = Object.keys(S.positions);
+  JARVIS.el('pc-count', keys.length + ' POSITIONEN');
+  if (!c) return;
+  if (!keys.length) { c.innerHTML = '<div style="padding:24px;text-align:center;color:var(--dim);font-size:8px">KEINE OFFENEN POSITIONEN</div>'; return; }
+  const rows = keys.map(sym => {
+    const pos   = S.positions[sym];
+    const price = priceData.prices[sym] || 0;
+    const pnl   = (price - pos.avgPrice) * pos.qty;
+    const pct   = (price - pos.avgPrice) / pos.avgPrice * 100;
+    return `<tr>
+      <td class="tk">${sym}</td>
+      <td>${pos.qty.toFixed(4)}</td>
+      <td>$${pos.avgPrice.toFixed(2)}</td>
+      <td>$${price.toFixed(2)}</td>
+      <td class="${pnl >= 0 ? 'pg' : 'pr'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} CHF</td>
+      <td class="${pct >= 0 ? 'pg' : 'pr'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</td>
+      <td>
+        <div class="pbw" style="width:60px">
+          <div class="pb2" style="width:${Math.min(100,Math.max(0,50+pct*5))}%;background:${pnl>=0?'var(--green)':'var(--red)'}"></div>
+        </div>
+      </td>
+      <td><button class="btn r" style="padding:2px 7px;font-size:7px" onclick="closeSingle('${sym}')">✕</button></td>
+    </tr>`;
+  }).join('');
+  c.innerHTML = `<table class="tbl" style="width:100%">
+    <thead><tr><th>SYM</th><th>QTY</th><th>EK PREIS</th><th>AKTUELL</th><th>P&L CHF</th><th>P&L %</th><th></th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function closeSingle(sym) {
+  const pos = S.positions[sym];
+  if (!pos) return;
+  const res = ENGINE.executeTrade(S, sym, pos.qty, 'sell', 'MANUELL');
+  if (res.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); JARVIS.updateHeader(S); renderPositions(); addFeed('▼ CLOSE', sym, res.msg); }
+}
+
+function toggleAuto() {
+  S.autoOn = !S.autoOn;
+  document.getElementById('auto-tgl').classList.toggle('on', S.autoOn);
+  document.getElementById('auto-lbl').textContent = S.autoOn ? '● AKTIV' : 'OFF';
+  document.getElementById('auto-lbl').style.color = S.autoOn ? 'var(--green)' : 'var(--dim)';
+  document.getElementById('ado').classList.toggle('on', S.autoOn);
+  document.getElementById('albl').textContent = S.autoOn ? 'AUTO ON' : 'AUTO OFF';
+  const algo = document.getElementById('auto-algo').value;
+  S.activeAlgo = algo;
+  S.cfg.rp = parseFloat(document.getElementById('r-pct').value) || 5;
+  JARVIS.save(S);
+  document.getElementById('auto-status').textContent = S.autoOn
+    ? '● SCANNING — ALGO: ' + algo.toUpperCase() + ' | RISIKO: ' + S.cfg.rp + '% | SL: -' + S.cfg.sl + '% | TP: +' + S.cfg.tp + '%'
+    : 'STATUS: GESTOPPT';
+  if (S.autoOn) startAutoTimer();
+  else { clearInterval(autoTimer); autoTimer = null; }
+  addFeed(S.autoOn ? '◈ AUTO AN' : '◈ AUTO AUS', algo.toUpperCase(), S.autoOn ? 'Autonomes Trading aktiv' : 'Manueller Modus');
+}
+
+function startAutoTimer() {
+  clearInterval(autoTimer);
+  const iv = parseInt(document.getElementById('auto-iv').value) || 30000;
+  autoTimer = setInterval(() => {
+    if (!S.autoOn) return;
+    const algo = S.activeAlgo;
+    if (algo === 'ai') { runKIAutoTrade(); return; }
+    const res = ENGINE.autoTick(S, algo, priceData.prices, priceData.hist);
+    if (res?.ok) {
+      ENGINE.updatePortfolioValue(S);
+      JARVIS.save(S);
+      JARVIS.updateHeader(S);
+      renderPositions();
+      addFeed('⚡ AUTO', algo.toUpperCase(), res.msg);
+    }
+    document.getElementById('auto-status').textContent = 'LETZTER SCAN: ' + new Date().toLocaleTimeString() + ' | AUTO AKTIV';
+  }, iv);
+}
+
+function runOnce() {
+  const algo = document.getElementById('auto-algo').value;
+  S.activeAlgo = algo;
+  S.cfg.rp = parseFloat(document.getElementById('r-pct').value) || 5;
+  if (algo === 'ai') { runKIAutoTrade(); return; }
+  const scanned = ENGINE.scanAll(algo, priceData.prices, priceData.hist, S.cfg);
+  const best    = scanned.find(x => x.sig !== 'HOLD') || scanned[0];
+  if (best.sig === 'BUY') {
+    const budget = S.cash * (S.cfg.rp / 100);
+    const qty    = Math.max(.001, budget / (priceData.prices[best.sym] || 1));
+    const res    = ENGINE.executeTrade(S, best.sym, qty, 'buy', algo.toUpperCase());
+    if (res.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); renderPositions(); addFeed('▲ ALGO', best.sym, res.msg); }
+  } else if (best.sig === 'SELL' && S.positions[best.sym]) {
+    const res = ENGINE.executeTrade(S, best.sym, S.positions[best.sym].qty, 'sell', algo.toUpperCase());
+    if (res.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); renderPositions(); addFeed('▼ ALGO', best.sym, res.msg); }
+  } else {
+    addFeed('◈ SCAN', algo.toUpperCase(), 'Kein starkes Signal. Best: ' + best.sym + ' HOLD (' + best.conf.toFixed(0) + '%)');
+  }
+  JARVIS.updateHeader(S);
+}
+
+async function fullKIScan() {
+  addFeed('◈ KI', 'SCAN', 'Starte Markt-Vollscan...');
+  const scanned = ENGINE.scanAll(S.activeAlgo || 'momentum', priceData.prices, priceData.hist, S.cfg);
+  try {
+    const text = await KI.marketScan(scanned, S);
+    addFeed('◈ KI SCAN', 'MARKT', text.substring(0, 200));
+  } catch(e) {
+    const top = scanned.filter(x => x.sig === 'BUY').slice(0,3).map(x => x.sym).join(', ');
+    addFeed('◈ KI SCAN', 'LOCAL', 'Top Kaufsignale: ' + (top || 'keine'));
+  }
+}
+
+async function kiDecide() {
+  const sym  = document.getElementById('t-sym').value;
+  const ind  = ENGINE.getIndicators(sym, priceData.prices, priceData.hist);
+  addFeed('◈ KI', sym, 'Analysiere...');
+  try {
+    const text  = await KI.analyzeSymbol(sym, ind, S);
+    const isB   = text.includes('KAUFEN');
+    const isS   = text.includes('VERKAUFEN');
+    addFeed(isB ? '▲ KI' : isS ? '▼ KI' : '◈ KI', sym, text.substring(0, 300));
+  } catch(e) {
+    const sig = ENGINE.getSignal(sym, 'momentum', priceData.prices, priceData.hist, S.cfg);
+    addFeed('◈ KI LOCAL', sym, 'SIGNAL: ' + sig);
+  }
+}
+
+async function runKIAutoTrade() {
+  const scanned = ENGINE.scanAll('momentum', priceData.prices, priceData.hist, S.cfg);
+  try {
+    const decision = await KI.autonomousDecision(scanned, S);
+    if (decision.action === 'BUY' && decision.symbol) {
+      const price = priceData.prices[decision.symbol] || 0;
+      const qty   = Math.max(.001, S.cash * (S.cfg.rp/100) / price);
+      const res   = ENGINE.executeTrade(S, decision.symbol, qty, 'buy', 'KI-AUTO');
+      if (res.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); renderPositions(); addFeed('▲ KI AUTO', decision.symbol, decision.reason); }
+    } else if (decision.action === 'SELL' && S.positions[decision.symbol]) {
+      const res = ENGINE.executeTrade(S, decision.symbol, S.positions[decision.symbol].qty, 'sell', 'KI-AUTO');
+      if (res.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); renderPositions(); addFeed('▼ KI AUTO', decision.symbol, decision.reason); }
+    } else {
+      addFeed('◈ KI AUTO', 'HOLD', decision.reason || 'Kein Trade');
+    }
+  } catch(e) {
+    const res = ENGINE.autoTick(S, 'momentum', priceData.prices, priceData.hist);
+    if (res?.ok) { ENGINE.updatePortfolioValue(S); JARVIS.save(S); renderPositions(); }
+  }
+  JARVIS.updateHeader(S);
+}
+
+async function syncAlpaca() {
+  if (!S.cfg.key) { addFeed('✗ ALPACA', 'SYNC', 'Kein API Key. Unter Setup konfigurieren.'); return; }
+  try {
+    const positions = await ENGINE.fetchAlpacaPositions(S.cfg);
+    if (positions) {
+      positions.forEach(p => {
+        S.positions[p.symbol] = { qty: parseFloat(p.qty), avgPrice: parseFloat(p.avg_entry_price), entry: Date.now(), high: parseFloat(p.current_price) };
+      });
+      JARVIS.save(S);
+      renderPositions();
+      addFeed('✓ SYNC', 'ALPACA', positions.length + ' Positionen synchronisiert');
+    }
+  } catch(e) {
+    addFeed('✗ ALPACA', 'CORS', 'Browser CORS — funktioniert im Backend');
+  }
+}
+
+function addFeed(type, sym, msg) {
+  const f = document.getElementById('trade-feed');
+  if (!f) return;
+  const e = document.createElement('div');
+  e.style.cssText = 'padding:6px 0;border-bottom:1px solid var(--b2);display:flex;gap:10px;align-items:flex-start';
+  const col = type.includes('▲') || type.includes('✓') ? 'var(--green)' : type.includes('▼') ? 'var(--red)' : type.includes('◈') ? 'var(--gold)' : 'var(--red)';
+  e.innerHTML = `<span style="color:${col};width:80px;flex-shrink:0;font-size:8px">${type}</span><span style="color:var(--cyan);width:50px;flex-shrink:0">${sym}</span><span style="color:var(--white);font-size:8px">${msg}</span><span style="color:var(--dim);font-size:7px;margin-left:auto;flex-shrink:0">${new Date().toLocaleTimeString()}</span>`;
+  f.insertBefore(e, f.firstChild);
+  while (f.children.length > 20) f.removeChild(f.lastChild);
+}
+</script>
+</body>
+</html>
