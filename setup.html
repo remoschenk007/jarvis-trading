@@ -23,239 +23,331 @@
 
     <!-- SETUP GUIDE -->
     <div class="p">
-      <div class="ph"><div class="pt">SETUP GUIDE — 3 SCHRITTE</div><div class="pb o">SCHNELLSTART</div></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--b2)">
-        <div style="background:var(--panel);padding:18px">
-          <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:rgba(0,212,255,.2);margin-bottom:8px">01</div>
-          <div style="font-family:'Orbitron',monospace;font-size:9px;color:var(--cyan);margin-bottom:8px">ALPACA ACCOUNT</div>
-          <div style="font-size:8px;color:var(--dim);line-height:1.7">Gehe zu <span style="color:var(--cyan)">alpaca.markets</span> → Kostenloses Konto erstellen → Paper Trading aktivieren → API Keys generieren unter Einstellungen</div>
-          <div style="margin-top:10px"><a href="https://alpaca.markets" target="_blank" class="btn c" style="font-size:7px;text-decoration:none;display:inline-block">→ ALPACA.MARKETS</a></div>
+      <div class="ph"><div class="pt">SETUP GUIDE — 4 SCHRITTE</div><div class="pb o">SCHNELLSTART</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--b2)">
+        <div style="background:var(--panel);padding:16px">
+          <div style="font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:rgba(0,212,255,.15);margin-bottom:7px">01</div>
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:7px">ALPACA ACCOUNT</div>
+          <div style="font-size:7px;color:var(--dim);line-height:1.7">alpaca.markets → Konto → Paper Trading → API Keys generieren</div>
+          <a href="https://alpaca.markets" target="_blank" class="btn c" style="margin-top:8px;font-size:6px;text-decoration:none;display:inline-block">→ ALPACA</a>
         </div>
-        <div style="background:var(--panel);padding:18px;border-left:1px solid var(--b2)">
-          <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:rgba(0,212,255,.2);margin-bottom:8px">02</div>
-          <div style="font-family:'Orbitron',monospace;font-size:9px;color:var(--cyan);margin-bottom:8px">API KEYS EINGEBEN</div>
-          <div style="font-size:8px;color:var(--dim);line-height:1.7">API Key ID + Secret unter dem API-Bereich dieser Seite eingeben. Keys werden lokal im Browser gespeichert — nie übertragen.</div>
-          <div style="margin-top:10px"><div style="font-size:7px;color:var(--green)">● PAPER TRADING = SICHER · KEIN ECHTES GELD</div></div>
+        <div style="background:var(--panel);padding:16px;border-left:1px solid var(--b2)">
+          <div style="font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:rgba(0,212,255,.15);margin-bottom:7px">02</div>
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:7px">SUPABASE KEY</div>
+          <div style="font-size:7px;color:var(--dim);line-height:1.7">Supabase → Settings → API Keys → Publishable Key kopieren und unten eintragen</div>
+          <div style="margin-top:8px;font-size:6px;color:var(--green)">● SICHER — NUR IM BROWSER</div>
         </div>
-        <div style="background:var(--panel);padding:18px;border-left:1px solid var(--b2)">
-          <div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:rgba(0,212,255,.2);margin-bottom:8px">03</div>
-          <div style="font-family:'Orbitron',monospace;font-size:9px;color:var(--cyan);margin-bottom:8px">ALGO WÄHLEN & STARTEN</div>
-          <div style="font-size:8px;color:var(--dim);line-height:1.7">Unter Algorithmen → Strategie wählen → Unter Trading → Auto-Trading aktivieren. JARVIS handelt autonom.</div>
-          <div style="margin-top:10px"><a href="algorithmen.html" class="btn g" style="font-size:7px;text-decoration:none;display:inline-block">→ ALGORITHMEN</a></div>
+        <div style="background:var(--panel);padding:16px;border-left:1px solid var(--b2)">
+          <div style="font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:rgba(0,212,255,.15);margin-bottom:7px">03</div>
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:7px">VERBINDUNG TESTEN</div>
+          <div style="font-size:7px;color:var(--dim);line-height:1.7">Keys eintragen → Test klicken → Grüner Status = bereit</div>
+          <div style="margin-top:8px;font-size:6px;color:var(--dim)" id="conn-hint">● WARTE AUF KEYS</div>
+        </div>
+        <div style="background:var(--panel);padding:16px;border-left:1px solid var(--b2)">
+          <div style="font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:rgba(0,212,255,.15);margin-bottom:7px">04</div>
+          <div style="font-family:'Orbitron',monospace;font-size:8px;color:var(--cyan);margin-bottom:7px">ALGO & START</div>
+          <div style="font-size:7px;color:var(--dim);line-height:1.7">Algorithmen → Strategie wählen → Trading → Auto-Trading AN</div>
+          <a href="algorithmen.html" class="btn g" style="margin-top:8px;font-size:6px;text-decoration:none;display:inline-block">→ ALGORITHMEN</a>
         </div>
       </div>
     </div>
 
     <div class="g2">
+      <!-- SUPABASE CONFIG -->
+      <div class="p">
+        <div class="ph"><div class="pt">SUPABASE DATENBANK</div><div class="pb" id="sb-status">NICHT VERBUNDEN</div></div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">PROJECT URL</div>
+            <input class="inp" id="sb-url" type="text" value="https://urkwpmcuonbjziiofgjg.supabase.co" style="width:100%;font-size:8px">
+          </div>
+          <div>
+            <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">PUBLISHABLE KEY (anon key)</div>
+            <input class="inp" id="sb-key" type="password" placeholder="sb_publishable_..." style="width:100%">
+          </div>
+          <div style="font-size:7px;color:rgba(0,212,255,.4);padding:7px;background:rgba(0,212,255,.03);border:1px solid rgba(0,212,255,.1)">
+            ◈ Publishable Key ist sicher — designed für Browser. Nie den Secret Key hier eintragen.
+          </div>
+        </div>
+        <div class="cr">
+          <button class="btn c" onclick="saveSB()">✓ SPEICHERN</button>
+          <button class="btn g" onclick="testSB()">⊕ VERBINDUNG TESTEN</button>
+          <button class="btn r" onclick="clearSB()">✕ LÖSCHEN</button>
+        </div>
+        <div style="padding:6px 12px;font-size:7px;color:var(--dim)" id="sb-msg">Keys eintragen und Verbindung testen</div>
+      </div>
+
       <!-- ALPACA CONFIG -->
       <div class="p">
-        <div class="ph"><div class="pt">ALPACA API KONFIGURATION</div><div class="pb" id="con-status">NICHT VERBUNDEN</div></div>
+        <div class="ph"><div class="pt">ALPACA API</div><div class="pb" id="alp-status">NICHT VERBUNDEN</div></div>
         <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
           <div>
             <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">API KEY ID</div>
-            <input class="inp" id="cfg-key" type="password" placeholder="PKxxxxxxxxxxxxxxxxxxxxxxxx" style="width:100%">
+            <input class="inp" id="cfg-key" type="password" placeholder="PKxxxxxxxxxxxxxxxx" style="width:100%">
           </div>
           <div>
             <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">API SECRET KEY</div>
-            <input class="inp" id="cfg-sec" type="password" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" style="width:100%">
+            <input class="inp" id="cfg-sec" type="password" placeholder="xxxxxxxxxxxxxxxx" style="width:100%">
           </div>
-          <div>
-            <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:5px">MODUS</div>
-            <div style="display:flex;gap:8px">
-              <button class="btn g" id="btn-paper" onclick="setMode('paper')">● PAPER (EMPFOHLEN)</button>
-              <button class="btn r" id="btn-live" onclick="confirmLive()">⚠ LIVE (ECHTES GELD)</button>
-            </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn g" id="btn-paper" onclick="setMode('paper')">● PAPER (EMPFOHLEN)</button>
+            <button class="btn r" onclick="confirmLive()">⚠ LIVE (ECHTES GELD)</button>
           </div>
-          <div style="font-size:7px;color:var(--dim);padding:8px;background:rgba(255,165,0,.04);border:1px solid rgba(255,165,0,.15)">
-            ⚠ Browser-CORS blockiert direkte Alpaca-Requests. Paper Trading Simulation funktioniert ohne API. Live-Trading benötigt Backend-Proxy.
+          <div style="font-size:6px;color:var(--dim);padding:6px;background:rgba(255,165,0,.04);border:1px solid rgba(255,165,0,.12)">
+            ⚠ Browser-CORS blockiert direkte Alpaca API-Requests. Simulation läuft immer. Live-Trading via Supabase Edge Function (kommt in Phase 2).
           </div>
         </div>
         <div class="cr">
-          <button class="btn c" onclick="saveKeys()">✓ SPEICHERN</button>
-          <button class="btn" onclick="testConn()">⊕ VERBINDUNG TESTEN</button>
-          <button class="btn r" onclick="clearKeys()">✕ LÖSCHEN</button>
-        </div>
-      </div>
-
-      <!-- RISK MANAGEMENT -->
-      <div class="p">
-        <div class="ph"><div class="pt">RISK MANAGEMENT</div><div class="pb r">KAPITAL SCHUTZ</div></div>
-        <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="flex:1">
-              <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">STOP LOSS %</div>
-              <input class="inp" id="r-sl" type="number" value="3" min="0.5" max="20" step="0.5" style="width:70px">
-              <span style="font-size:8px;color:var(--dim);margin-left:5px">% VERLUST → AUTO SELL</span>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="flex:1">
-              <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">TAKE PROFIT %</div>
-              <input class="inp" id="r-tp" type="number" value="8" min="1" max="50" step="0.5" style="width:70px">
-              <span style="font-size:8px;color:var(--dim);margin-left:5px">% GEWINN → AUTO SELL</span>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="flex:1">
-              <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">MAX POSITION %</div>
-              <input class="inp" id="r-mp" type="number" value="20" min="5" max="50" step="5" style="width:70px">
-              <span style="font-size:8px;color:var(--dim);margin-left:5px">% DES PORTFOLIOS</span>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="flex:1">
-              <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">MAX TRADES / TAG</div>
-              <input class="inp" id="r-md" type="number" value="10" min="1" max="50" style="width:70px">
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="flex:1">
-              <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">RSI OVERSOLD</div>
-              <input class="inp" id="r-rlo" type="number" value="30" min="10" max="45" style="width:70px">
-            </div>
-            <div style="flex:1">
-              <div style="font-size:7px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">RSI OVERBOUGHT</div>
-              <input class="inp" id="r-rhi" type="number" value="70" min="55" max="90" style="width:70px">
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div class="tgl" id="tgl-trailing" onclick="toggleTrailing()"></div>
-            <div>
-              <div style="font-size:8px;color:var(--white)">TRAILING STOP LOSS</div>
-              <div style="font-size:7px;color:var(--dim)">Stop-Level zieht mit steigendem Kurs nach</div>
-            </div>
-          </div>
-        </div>
-        <div class="cr">
-          <button class="btn g" onclick="saveRisk()">✓ RISIKO SPEICHERN</button>
-          <button class="btn" onclick="resetAll()">↺ RESET</button>
+          <button class="btn c" onclick="saveAlpaca()">✓ SPEICHERN</button>
         </div>
       </div>
     </div>
 
-    <!-- STATUS + ACTIONS -->
-    <div class="p">
-      <div class="ph"><div class="pt">SYSTEM STATUS</div><div class="pb c">LIVE</div></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--b2)" id="sys-status"></div>
-      <div class="cr" style="border-top:none;margin-top:10px">
-        <button class="btn r" onclick="confirmReset()">⚠ ALLE DATEN LÖSCHEN</button>
-        <button class="btn c" onclick="exportAll()">↓ FULL EXPORT JSON</button>
-        <button class="btn g" onclick="seedDemo()">⊕ DEMO DATEN LADEN</button>
+    <!-- RISK MANAGEMENT -->
+    <div class="g2">
+      <div class="p">
+        <div class="ph"><div class="pt">RISK MANAGEMENT</div><div class="pb r">KAPITALSCHUTZ</div></div>
+        <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">STOP LOSS %</div>
+            <input class="inp" id="r-sl" type="number" value="3" min="0.5" max="20" step="0.5" style="width:65px">
+            <span style="font-size:7px;color:var(--dim);margin-left:5px">% → AUTO SELL</span>
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">TAKE PROFIT %</div>
+            <input class="inp" id="r-tp" type="number" value="8" min="1" max="50" step="0.5" style="width:65px">
+            <span style="font-size:7px;color:var(--dim);margin-left:5px">% → AUTO SELL</span>
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">MAX POSITION %</div>
+            <input class="inp" id="r-mp" type="number" value="20" min="5" max="50" step="5" style="width:65px">
+            <span style="font-size:7px;color:var(--dim);margin-left:5px">% DES PORTFOLIOS</span>
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">MAX TRADES / TAG</div>
+            <input class="inp" id="r-md" type="number" value="10" min="1" max="50" style="width:65px">
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">NOTFALL-STOPP BEI</div>
+            <input class="inp" id="r-stop" type="number" value="150" min="100" max="199" style="width:65px">
+            <span style="font-size:7px;color:var(--red);margin-left:5px">CHF → ALLES STOPP</span>
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">RISIKO / TRADE %</div>
+            <input class="inp" id="r-rp" type="number" value="5" min="1" max="20" style="width:65px">
+            <span style="font-size:7px;color:var(--dim);margin-left:5px">% DES CASH</span>
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">RSI OVERSOLD</div>
+            <input class="inp" id="r-rlo" type="number" value="30" min="10" max="45" style="width:65px">
+          </div>
+          <div>
+            <div style="font-size:6px;color:var(--dim);letter-spacing:2px;margin-bottom:4px">RSI OVERBOUGHT</div>
+            <input class="inp" id="r-rhi" type="number" value="70" min="55" max="90" style="width:65px">
+          </div>
+        </div>
+        <div style="padding:0 14px 12px;display:flex;align-items:center;gap:8px">
+          <div class="tgl" id="tgl-tr" onclick="toggleTrailing()"></div>
+          <div><div style="font-size:8px;color:var(--white)">TRAILING STOP LOSS</div><div style="font-size:6px;color:var(--dim)">Stop-Level zieht mit steigendem Kurs nach oben</div></div>
+        </div>
+        <div class="cr">
+          <button class="btn g" onclick="saveRisk()">✓ RISIKO SPEICHERN</button>
+        </div>
       </div>
-      <div style="padding:8px 12px;font-size:7px;color:var(--dim)" id="setup-msg">KONFIGURATION PRÜFEN → SPEICHERN → TRADING STARTEN</div>
+
+      <!-- SYSTEM STATUS -->
+      <div class="p">
+        <div class="ph"><div class="pt">SYSTEM STATUS</div><div class="pb c">LIVE</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--b2)" id="sys-st"></div>
+        <div class="cr" style="margin-top:8px">
+          <button class="btn o" onclick="seedDemo()">⊕ DEMO DATEN</button>
+          <button class="btn c" onclick="exportAll()">↓ EXPORT JSON</button>
+          <button class="btn r" onclick="confirmReset()">⚠ RESET</button>
+        </div>
+        <div style="padding:6px 12px;font-size:7px;color:var(--dim)" id="setup-msg">System bereit</div>
+      </div>
     </div>
 
   </div>
 </div>
 <script src="js/state.js"></script>
+<script src="js/supabase.js"></script>
 <script>
 let S;
 window.addEventListener('load', () => {
-  S=JARVIS.load();
-  JARVIS.buildNav('setup'); JARVIS.buildStrip(S.cfg.mode); JARVIS.updateHeader(S); JARVIS.updateClock();
-  setInterval(JARVIS.updateClock,1000);
-  loadForm(); renderStatus();
+  S = JARVIS.load();
+  JARVIS.buildNav('setup');
+  JARVIS.buildStrip(S.cfg.mode);
+  JARVIS.updateHeader(S);
+  JARVIS.updateClock();
+  setInterval(JARVIS.updateClock, 1000);
+  loadForm();
+  renderSysStatus();
+  checkSBStatus();
 });
 
-function loadForm(){
-  const c=S.cfg;
-  const setVal=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v;};
-  setVal('cfg-key',c.key||''); setVal('cfg-sec',c.sec||'');
-  setVal('r-sl',c.sl||3); setVal('r-tp',c.tp||8); setVal('r-mp',c.mp||20);
-  setVal('r-md',c.md||10); setVal('r-rlo',c.rlo||30); setVal('r-rhi',c.rhi||70);
-  if(c.trailing)document.getElementById('tgl-trailing').classList.add('on');
-  document.getElementById('con-status').textContent=c.key?'KEY GESPEICHERT':'NICHT VERBUNDEN';
-  document.getElementById('con-status').className=c.key?'pb g':'pb r';
+function loadForm() {
+  const c = S.cfg;
+  const sv = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+  sv('cfg-key', c.key || '');
+  sv('cfg-sec', c.sec || '');
+  sv('r-sl', c.sl || 3);
+  sv('r-tp', c.tp || 8);
+  sv('r-mp', c.mp || 20);
+  sv('r-md', c.md || 10);
+  sv('r-rp', c.rp || 5);
+  sv('r-rlo', c.rlo || 30);
+  sv('r-rhi', c.rhi || 70);
+  sv('r-stop', c.emergencyStop || 150);
+  if (c.trailing) document.getElementById('tgl-tr')?.classList.add('on');
+  // Supabase key
+  const sbKey = localStorage.getItem('jarvis_supabase_key') || '';
+  const sbUrl = document.getElementById('sb-url');
+  if (sbUrl) sbUrl.value = 'https://urkwpmcuonbjziiofgjg.supabase.co';
+  const sbKeyEl = document.getElementById('sb-key');
+  if (sbKeyEl && sbKey) sbKeyEl.value = sbKey;
 }
 
-function renderStatus(){
-  const items=[
-    {l:'MODUS',v:S.cfg.mode==='paper'?'PAPER':'LIVE!',c:S.cfg.mode==='paper'?'g':'r'},
-    {l:'API KEY',v:S.cfg.key?'KONFIGURIERT':'FEHLT',c:S.cfg.key?'g':'r'},
-    {l:'ALGO',v:S.activeAlgo||'KEINER',c:S.activeAlgo?'g':'r'},
-    {l:'AUTO TRADING',v:S.autoOn?'AKTIV':'AUS',c:S.autoOn?'g':'r'},
-    {l:'STOP LOSS',v:'-'+S.cfg.sl+'%',c:'o'},
-    {l:'TAKE PROFIT',v:'+'+S.cfg.tp+'%',c:'g'},
-    {l:'TRAILING SL',v:S.cfg.trailing?'AN':'AUS',c:S.cfg.trailing?'g':'r'},
-    {l:'MAX TRADES',v:S.cfg.md+'/TAG',c:'c'},
-  ];
-  const c=document.getElementById('sys-status');
-  if(c)c.innerHTML=items.map(x=>`<div class="kpi"><div class="kl">${x.l}</div><div class="kv ${x.c}" style="font-size:14px">${x.v}</div></div>`).join('');
+function saveSB() {
+  const key = document.getElementById('sb-key')?.value?.trim();
+  if (!key) { msg('sb-msg', '✗ Key fehlt'); return; }
+  localStorage.setItem('jarvis_supabase_key', key);
+  msg('sb-msg', '✓ Supabase Key gespeichert');
+  checkSBStatus();
 }
 
-function setMode(m){
-  S.cfg.mode=m; JARVIS.save(S);
+function clearSB() {
+  localStorage.removeItem('jarvis_supabase_key');
+  const e = document.getElementById('sb-key'); if(e) e.value = '';
+  setSBStatus(false);
+  msg('sb-msg', '✗ Key gelöscht');
+}
+
+async function testSB() {
+  msg('sb-msg', '◈ Teste Verbindung...');
+  const ok = await JARVIS_DB.testConnection();
+  setSBStatus(ok);
+  msg('sb-msg', ok ? '✓ SUPABASE VERBUNDEN — Datenbank bereit' : '✗ Verbindung fehlgeschlagen — Key prüfen');
+}
+
+function setSBStatus(ok) {
+  const e = document.getElementById('sb-status');
+  if (!e) return;
+  e.textContent = ok ? '● VERBUNDEN' : 'NICHT VERBUNDEN';
+  e.className = 'pb ' + (ok ? 'g' : 'r');
+  const hint = document.getElementById('conn-hint');
+  if (hint) { hint.textContent = ok ? '● VERBUNDEN' : '✗ NICHT VERBUNDEN'; hint.style.color = ok ? 'var(--green)' : 'var(--red)'; }
+}
+
+function checkSBStatus() {
+  const key = localStorage.getItem('jarvis_supabase_key');
+  if (key) { setSBStatus(true); msg('sb-msg', '✓ Key gespeichert — Verbindung testen'); }
+}
+
+function saveAlpaca() {
+  S.cfg.key = document.getElementById('cfg-key')?.value?.trim() || '';
+  S.cfg.sec = document.getElementById('cfg-sec')?.value?.trim() || '';
+  JARVIS.save(S);
+  JARVIS.updateHeader(S);
+  renderSysStatus();
+  msg('setup-msg', '✓ Alpaca Keys gespeichert');
+  const e = document.getElementById('alp-status');
+  if (e) { e.textContent = S.cfg.key ? '● KEYS GESPEICHERT' : 'NICHT VERBUNDEN'; e.className = 'pb ' + (S.cfg.key ? 'g' : 'r'); }
+}
+
+function setMode(m) {
+  S.cfg.mode = m;
+  JARVIS.save(S);
   JARVIS.buildStrip(m);
-  document.getElementById('con-status').textContent=m==='paper'?'PAPER MODE':'⚠ LIVE MODE!';
-  document.getElementById('con-status').className='pb '+(m==='paper'?'g':'r');
-  renderStatus(); msg(m==='paper'?'✓ Paper Trading Modus':'⚠ Live Trading aktiviert — Echtes Geld!');
+  renderSysStatus();
+  msg('setup-msg', m === 'paper' ? '✓ Paper Trading Modus' : '⚠ LIVE TRADING — Echtes Geld!');
 }
 
-function confirmLive(){
-  if(confirm('⚠ LIVE TRADING AKTIVIEREN?\n\nDies verwendet ECHTES GELD.\nSind Sie sicher?\n\nEmpfehlung: Mindestens 90 Tage Paper Trading erst.'))setMode('live');
+function confirmLive() {
+  if (confirm('⚠ LIVE TRADING AKTIVIEREN?\n\nDas verwendet ECHTES GELD.\nEmpfehlung: Mindestens 90 Tage Paper Trading zuerst.\n\nSind Sie sicher?')) setMode('live');
 }
 
-function saveKeys(){
-  S.cfg.key=document.getElementById('cfg-key').value.trim();
-  S.cfg.sec=document.getElementById('cfg-sec').value.trim();
-  JARVIS.save(S); renderStatus();
-  document.getElementById('con-status').textContent=S.cfg.key?'KEY GESPEICHERT':'NICHT VERBUNDEN';
-  document.getElementById('con-status').className=S.cfg.key?'pb g':'pb r';
-  msg('✓ API Keys gespeichert (verschlüsselt im Browser)');
+function saveRisk() {
+  S.cfg.sl  = parseFloat(document.getElementById('r-sl')?.value) || 3;
+  S.cfg.tp  = parseFloat(document.getElementById('r-tp')?.value) || 8;
+  S.cfg.mp  = parseFloat(document.getElementById('r-mp')?.value) || 20;
+  S.cfg.md  = parseInt(document.getElementById('r-md')?.value) || 10;
+  S.cfg.rp  = parseFloat(document.getElementById('r-rp')?.value) || 5;
+  S.cfg.rlo = parseInt(document.getElementById('r-rlo')?.value) || 30;
+  S.cfg.rhi = parseInt(document.getElementById('r-rhi')?.value) || 70;
+  S.cfg.emergencyStop = parseFloat(document.getElementById('r-stop')?.value) || 150;
+  JARVIS.save(S);
+  renderSysStatus();
+  msg('setup-msg', '✓ Risiko-Parameter gespeichert');
 }
 
-function clearKeys(){S.cfg.key='';S.cfg.sec='';JARVIS.save(S);document.getElementById('cfg-key').value='';document.getElementById('cfg-sec').value='';renderStatus();msg('✗ Keys gelöscht');}
-
-async function testConn(){
-  msg('TEST LÄUFT...');
-  // Note: Browser CORS blocks Alpaca — explain this
-  setTimeout(()=>{msg('INFO: Browser-CORS blockiert direkte API-Requests (normal). Keys werden für Production Backend benötigt. Paper Trading Simulation funktioniert immer.');},800);
+function toggleTrailing() {
+  S.cfg.trailing = !S.cfg.trailing;
+  document.getElementById('tgl-tr')?.classList.toggle('on', S.cfg.trailing);
+  JARVIS.save(S);
+  renderSysStatus();
 }
 
-function saveRisk(){
-  S.cfg.sl=parseFloat(document.getElementById('r-sl').value)||3;
-  S.cfg.tp=parseFloat(document.getElementById('r-tp').value)||8;
-  S.cfg.mp=parseFloat(document.getElementById('r-mp').value)||20;
-  S.cfg.md=parseInt(document.getElementById('r-md').value)||10;
-  S.cfg.rlo=parseInt(document.getElementById('r-rlo').value)||30;
-  S.cfg.rhi=parseInt(document.getElementById('r-rhi').value)||70;
-  JARVIS.save(S); renderStatus(); msg('✓ Risiko-Parameter gespeichert');
+function renderSysStatus() {
+  const sbKey = localStorage.getItem('jarvis_supabase_key');
+  const items = [
+    { l:'MODUS',       v: S.cfg.mode === 'paper' ? 'PAPER' : '⚠ LIVE',      c: S.cfg.mode === 'paper' ? 'g' : 'r' },
+    { l:'SUPABASE',    v: sbKey ? '● VERBUNDEN' : 'KEIN KEY',                c: sbKey ? 'g' : 'r' },
+    { l:'ALPACA KEY',  v: S.cfg.key ? '● GESPEICHERT' : 'FEHLT',             c: S.cfg.key ? 'g' : 'r' },
+    { l:'ALGO',        v: S.activeAlgo || 'KEINER',                           c: S.activeAlgo ? 'g' : 'r' },
+    { l:'AUTO TRADING',v: S.autoOn ? '● AKTIV' : 'AUS',                      c: S.autoOn ? 'g' : 'r' },
+    { l:'STOP LOSS',   v: '-' + S.cfg.sl + '%',                              c: 'o' },
+    { l:'TAKE PROFIT', v: '+' + S.cfg.tp + '%',                              c: 'g' },
+    { l:'NOTFALL STOPP', v: 'CHF ' + (S.cfg.emergencyStop || 150),           c: 'r' },
+    { l:'TRAILING SL', v: S.cfg.trailing ? 'AN' : 'AUS',                     c: S.cfg.trailing ? 'g' : 'r' },
+    { l:'MAX TRADES',  v: S.cfg.md + '/TAG',                                 c: 'c' },
+    { l:'POSITIONEN',  v: Object.keys(S.positions || {}).length,             c: 'o' },
+    { l:'PORTFOLIO',   v: 'CHF ' + S.portfolio.toFixed(2),                   c: 'c' },
+  ];
+  const c = document.getElementById('sys-st');
+  if (c) c.innerHTML = items.map(x =>
+    `<div class="kpi"><div class="kl">${x.l}</div><div class="kv ${x.c}" style="font-size:11px">${x.v}</div></div>`
+  ).join('');
 }
 
-function toggleTrailing(){
-  S.cfg.trailing=!S.cfg.trailing;
-  document.getElementById('tgl-trailing').classList.toggle('on',S.cfg.trailing);
-  JARVIS.save(S); renderStatus();
+function confirmReset() {
+  if (!confirm('ALLE TRADING-DATEN LÖSCHEN?\nPortfolio zurück auf CHF 200?')) return;
+  S = JARVIS.reset();
+  loadForm();
+  renderSysStatus();
+  JARVIS.updateHeader(S);
+  msg('setup-msg', '✓ Reset — Neuer Start mit CHF 200');
 }
 
-function resetAll(){if(!confirm('ALLE TRADING-DATEN LÖSCHEN?\nPortfolio zurück auf CHF 200?'))return;S=JARVIS.reset();loadForm();renderStatus();JARVIS.updateHeader(S);msg('✓ Reset auf CHF 200 — Neuer Start');}
-
-function confirmReset(){resetAll();}
-
-function exportAll(){
-  const data={...S,stats:JARVIS.calcStats(S),exported:new Date().toISOString()};
-  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jarvis_full_export_'+new Date().toISOString().split('T')[0]+'.json';a.click();
+function exportAll() {
+  const data = { ...S, stats: JARVIS.calcStats(S), exported: new Date().toISOString() };
+  const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'jarvis_export_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
 }
 
-function seedDemo(){
-  // Seed with some demo trades
-  const syms=['AAPL','TSLA','NVDA','MSFT','SPY'];
-  const algos=['MOMENTUM','MEANREV','BREAKOUT','KI-AUTO'];
-  for(let i=0;i<20;i++){
-    const sym=syms[Math.floor(Math.random()*syms.length)];
-    const pnl=(Math.random()-.38)*15;
-    const price=100+Math.random()*500;
-    const d=new Date(Date.now()-Math.random()*30*24*3600*1000);
-    S.trades.push({sym,qty:+(1+Math.random()*3).toFixed(4),side:'SELL',price:+price.toFixed(2),pnl:+pnl.toFixed(2),src:algos[Math.floor(Math.random()*algos.length)],time:d.toLocaleTimeString(),date:d.toLocaleDateString(),ts:d.getTime()});
-    S.equityHistory.push(+(S.portfolio+pnl).toFixed(2));
-    S.portfolio=+(S.portfolio+pnl*.3).toFixed(2);
+function seedDemo() {
+  const syms = ['AAPL','TSLA','NVDA','MSFT','SPY'];
+  const algos = ['MOMENTUM','MEANREV','BREAKOUT','KI-AUTO'];
+  for (let i = 0; i < 25; i++) {
+    const sym = syms[Math.floor(Math.random() * syms.length)];
+    const pnl = (Math.random() - .35) * 14;
+    const price = 100 + Math.random() * 400;
+    const d = new Date(Date.now() - Math.random() * 30 * 24 * 3600 * 1000);
+    S.trades.push({ sym, qty: +(0.5 + Math.random() * 3).toFixed(4), side: 'SELL', price: +price.toFixed(2), pnl: +pnl.toFixed(2), src: algos[Math.floor(Math.random() * algos.length)], time: d.toLocaleTimeString(), date: d.toLocaleDateString() });
+    S.equityHistory.push(+(S.equityHistory[S.equityHistory.length-1] + pnl * .4).toFixed(2));
+    S.portfolio = S.equityHistory[S.equityHistory.length-1];
   }
-  JARVIS.save(S); JARVIS.updateHeader(S); renderStatus();
-  msg('✓ 20 Demo-Trades geladen. Gehe zu Analytics oder Log.');
+  S.cash = S.portfolio * .7;
+  JARVIS.save(S);
+  JARVIS.updateHeader(S);
+  renderSysStatus();
+  msg('setup-msg', '✓ 25 Demo-Trades geladen');
 }
 
-function msg(t){JARVIS.el('setup-msg',t);}
+function msg(id, text) { JARVIS.el(id, text); }
 </script>
 </body>
 </html>

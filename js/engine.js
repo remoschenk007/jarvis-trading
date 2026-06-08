@@ -158,8 +158,15 @@ const ENGINE = (() => {
     const cost  = price * qty;
     const now   = new Date();
 
+    // NOTFALL-STOPP
+    const eStop = state.cfg.emergencyStop || 150;
+    if (state.portfolio <= eStop && side === "buy") {
+      if (typeof JARVIS_DB !== "undefined") JARVIS_DB.logRisk("EMERGENCY_STOP", "EMERGENCY", state, "BUY_BLOCKED");
+      return { ok: false, msg: "⚠ NOTFALL-STOPP CHF " + eStop };
+    }
+
     if ((state.tradesToday || 0) >= state.cfg.md) {
-      return { ok: false, msg: 'MAX TRADES/TAG (' + state.cfg.md + ')' };
+      return { ok: false, msg: "MAX TRADES/TAG (" + state.cfg.md + ")" };
     }
 
     if (side === 'buy') {
@@ -172,8 +179,10 @@ const ENGINE = (() => {
       pos.avgPrice = (pos.avgPrice * pos.qty + price * qty) / (pos.qty + qty);
       pos.qty += qty;
       pos.high = Math.max(pos.high || price, price);
-      state.trades.push({ sym, qty, side: 'BUY', price, pnl: 0, src, time: now.toLocaleTimeString(), date: now.toLocaleDateString(), ts: Date.now() });
+      const buyT = { sym, qty, side: 'BUY', price, pnl: 0, src, time: now.toLocaleTimeString(), date: now.toLocaleDateString(), ts: Date.now() };
+      state.trades.push(buyT);
       state.tradesToday = (state.tradesToday || 0) + 1;
+      if (typeof JARVIS_DB !== 'undefined') JARVIS_DB.saveTrade(buyT, state);
       return { ok: true, msg: 'BUY ' + qty.toFixed(4) + 'x ' + sym + ' @ $' + price.toFixed(2) + ' | CHF ' + cost.toFixed(2), pnl: 0 };
 
     } else {
@@ -186,8 +195,10 @@ const ENGINE = (() => {
       state.cash += price * sq;
       pos.qty -= sq;
       if (pos.qty < .0001) delete state.positions[sym];
-      state.trades.push({ sym, qty: sq, side: 'SELL', price, pnl, src, time: now.toLocaleTimeString(), date: now.toLocaleDateString(), ts: Date.now() });
+      const sellT = { sym, qty: sq, side: 'SELL', price, pnl, src, time: now.toLocaleTimeString(), date: now.toLocaleDateString(), ts: Date.now() };
+      state.trades.push(sellT);
       state.tradesToday = (state.tradesToday || 0) + 1;
+      if (typeof JARVIS_DB !== 'undefined') { JARVIS_DB.saveTrade(sellT, state); JARVIS_DB.updateAlgoPerformance(src || 'manual', pnl > 0, pnl, sym); }
       return { ok: true, msg: 'SELL ' + sq.toFixed(4) + 'x ' + sym + ' @ $' + price.toFixed(2) + ' | P&L: ' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + ' CHF', pnl };
     }
   }
