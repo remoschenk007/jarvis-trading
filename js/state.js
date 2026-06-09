@@ -20,11 +20,13 @@ const JARVIS = (() => {
     tradesToday: 0,
     prices: {},
     cfg: {
-      sl: 3, tp: 8, mp: 20, rp: 5,
-      rlo: 30, rhi: 70, md: 10,
+      sl: 3, tp: 8, mp: 15, rp: 5,
+      rlo: 30, rhi: 70, md: 20,
       trailing: false,
       mode: 'paper',
-      key: '', sec: ''
+      key: '', sec: '',
+      emergencyStop: 150,
+      minConfidence: 50
     }
   };
 
