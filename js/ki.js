@@ -6,8 +6,7 @@
 
 const KI = (() => {
 
-  const API   = 'https://api.anthropic.com/v1/messages';
-  const MODEL = 'claude-sonnet-4-20250514';
+  const CLAUDE_PROXY = 'https://urkwpmcuonbjziiofgjg.supabase.co/functions/v1/jarvis-claude';
   const SUPABASE_URL = 'https://urkwpmcuonbjziiofgjg.supabase.co';
 
   // ── SUPABASE LESEN ──
@@ -69,23 +68,30 @@ const KI = (() => {
     };
   }
 
-  // ── CLAUDE API CALL ──
-  async function call(prompt, useSearch = false) {
-    const body = {
-      model: MODEL,
-      max_tokens: 1000,
-      messages: [{ role: 'user', content: prompt }]
-    };
-    if (useSearch) {
-      body.tools = [{ type: 'web_search_20250305', name: 'web_search' }];
+  // ── CLAUDE API CALL via Supabase Proxy ──
+  async function call(prompt, sym = null, save = false) {
+    try {
+      const key = localStorage.getItem('jarvis_supabase_key') || '';
+      const res = await fetch(CLAUDE_PROXY, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key,
+          'apikey': key
+        },
+        body: JSON.stringify({
+          prompt,
+          symbol: sym,
+          saveDecision: save,
+          portfolioValue: 200
+        })
+      });
+      const data = await res.json();
+      return data.text || '—';
+    } catch(e) {
+      console.warn('Claude proxy failed:', e);
+      return null;
     }
-    const res = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    return data.content?.filter(b => b.type === 'text').map(b => b.text).join('\n') || '—';
   }
 
   // ── INTELLIGENTE SYMBOL-ANALYSE ──
@@ -298,7 +304,7 @@ Bewerte direkt:
   // ── WEB RESEARCH ──
   async function webResearch(query) {
     const prompt = `Trading Research auf Deutsch: "${query}". Konkrete Infos, relevante Ticker, Trading-Implikationen. Max 150 Wörter.`;
-    return await call(prompt, true);
+    return await call(prompt);
   }
 
   // ── INSTITUTIONELLE ANALYSE ──
